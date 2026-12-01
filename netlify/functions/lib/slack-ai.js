@@ -343,7 +343,7 @@ The redesigned client viewer lets staff shape how the proposal lands for the pro
 Each service can carry up to N pricing variants the client clicks between (e.g. Standard / Premium / Best Value).
 - add_pricing_options with appointments: [10, 15, 20] gives the client those appointment counts to choose from, each staffed and priced by the server. When no staffing lands exactly on a count, the choice holds the nearest count above it and is named for it ("21 appointments" for 20 twenty-minute massages); tell the user. Without appointments or options it spins up 3 variants based on the current service params (standard, +25% hours, +50% hours).
 - When creating a proposal, the same choices go on an event as appointmentOptions: [10, 15, 20].
-- select_pricing_option picks which one is selected when the client first lands — index 0 is the first variant. The selected option's totals become the headline price.
+- select_pricing_option picks which one is selected when the client first lands — index 0 is the first variant. The selected option's totals become the headline price, and the service takes that option's hours and Pros, so verifiedState shows its hours, Pros, appointments and price together.
 - remove_pricing_options drops the variants and goes back to a single-price service.
 - The client viewer renders these as side-by-side cards above the Approve CTA — selecting one updates the live total instantly.
 

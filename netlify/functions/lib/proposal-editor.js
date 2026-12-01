@@ -18,7 +18,7 @@ import {
   applyConferenceRates
 } from './pricing-engine.js';
 import { applyServiceDefaults, normalizeDate, sortDates } from './proposal-assembler.js';
-import { appointmentOptions, startingChoice } from './appointment-options.js';
+import { appointmentOptions, applySelectedSetup, startingChoice } from './appointment-options.js';
 import {
   getHolidayPackage,
   holidayServices,
@@ -611,6 +611,7 @@ function handleAddPricingOptions(proposalData, customization, proposalRecord, op
   if (choices) {
     service.pricingOptions = appointmentOptions(service, choices);
     service.selectedOption = startingChoice(service.pricingOptions, op.selectedOption);
+    applySelectedSetup(service);
     proposalData.hasPricingOptions = true;
     // The staff editor lets this column override the data's options, so the
     // new ones must not sit behind an old entry.
@@ -1112,10 +1113,10 @@ function handleSelectPricingOption(proposalData, customization, proposalRecord, 
     );
   }
   service.selectedOption = idx;
-  // recalculateProposalSummary prices the selected option and mirrors it onto
-  // the service. The option's hours and Pros stay on the option, as in the
-  // client engine, which never copies them onto the base service: the base
-  // keeps the staff's own setup for later recalculations.
+  // The service takes the option's hours and Pros (applySelectedSetup), and
+  // recalculateProposalSummary prices it and mirrors its count and price, so
+  // all four move together.
+  applySelectedSetup(service);
   const opt = service.pricingOptions[idx];
 
   return {

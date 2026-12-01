@@ -82,3 +82,26 @@ export function startingChoice(options, index) {
   const i = Number(index);
   return Number.isInteger(i) && i >= 0 && i < options.length ? i : 0;
 }
+
+/**
+ * Puts the selected option's hours and Pros on the service itself (Will,
+ * 2026-12-01). The engines price the selected option and mirror its count and
+ * price onto the service, but not its setup, so after Pro or the connector
+ * picked a choice the service still said the old hours and Pros beside the
+ * new count and price. Everything that reads the service as it stands (the
+ * tools' verified state, staffing, a sign-up link made from it) then saw a
+ * setup that didn't match. Call it wherever Pro's tools select an option:
+ * create (an event's appointmentOptions), add_pricing_options and
+ * select_pricing_option. Not in the recalculation, which would quietly undo an
+ * update_service to the service's own hours on every later edit.
+ *
+ * The browser engine (proposalGenerator.ts) still leaves the service alone
+ * when someone picks in the viewer; its displays read the picked option.
+ */
+export function applySelectedSetup(service) {
+  const options = Array.isArray(service && service.pricingOptions) ? service.pricingOptions : [];
+  const chosen = options[service.selectedOption || 0];
+  if (!chosen) return;
+  if (chosen.totalHours !== undefined && chosen.totalHours !== null) service.totalHours = Number(chosen.totalHours);
+  if (chosen.numPros !== undefined && chosen.numPros !== null) service.numPros = Number(chosen.numPros);
+}

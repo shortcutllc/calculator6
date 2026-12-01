@@ -19,7 +19,7 @@ import {
 } from './pricing-engine.js';
 
 import { getCLEStateConfig } from './cle-state-configs.js';
-import { appointmentOptions, startingChoice } from './appointment-options.js';
+import { appointmentOptions, applySelectedSetup, startingChoice } from './appointment-options.js';
 
 /**
  * Apply service defaults to an event, filling in any missing fields.
@@ -116,16 +116,13 @@ function applyServiceDefaults(event) {
   if (event.hideRepeats) service.hideRepeats = true;
 
   // Appointment choices the client picks between, e.g. 10, 15 or 20 massages
-  // (lib/appointment-options.js). With no hours or Pros of its own, the
-  // service takes the starting choice's setup.
+  // (lib/appointment-options.js). The service takes the starting choice's
+  // hours and Pros, so its setup matches the count and price it shows, even
+  // when the event also gave hours or Pros of its own.
   if (event.appointmentOptions) {
     service.pricingOptions = appointmentOptions(service, event.appointmentOptions);
     service.selectedOption = startingChoice(service.pricingOptions, event.selectedOption);
-    if (event.totalHours === undefined && event.numPros === undefined) {
-      const start = service.pricingOptions[service.selectedOption];
-      service.totalHours = start.totalHours;
-      service.numPros = start.numPros;
-    }
+    applySelectedSetup(service);
   }
 
   // Massage type (chair, table, or general massage)

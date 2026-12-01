@@ -21,6 +21,7 @@ import { getAccessToken, getThread, bodyFromPayload, lc as lcGmail } from './gma
 import { createSignupLink, findSignupLinks, getEventStaffing, findPros, listProGroups, addProToEvent } from './signup-links.js';
 import { addDays, buildInvoiceLineItems, defaultPaymentDue, invoiceRecipient, paymentDueNote, stripeDueTimestamp } from './invoice-defaults.js';
 import { proposalSignupDemo } from './demo-signup.js';
+import { effectiveService } from './client-picks.js';
 import { STAFFING_TOOL_HANDLERS } from './staffing-tools.js';
 
 const PROPOSAL_BASE_URL = 'https://proposals.getshortcut.co/proposal';
@@ -2063,16 +2064,25 @@ function buildVerifiedState(proposalData, customization) {
       if (!dateData.services) continue;
       for (let i = 0; i < dateData.services.length; i++) {
         const svc = dateData.services[i];
+        // Hours and Pros as the selected appointment option sets them
+        // (client-picks.js), so the report matches its count and price even
+        // when the choice was picked in the browser, which leaves the bare
+        // service fields alone.
+        const eff = effectiveService(svc);
         const entry = {
           index: i,
           serviceType: svc.serviceType,
           location,
           date,
-          totalHours: svc.totalHours,
-          numPros: svc.numPros,
+          totalHours: eff.totalHours,
+          numPros: eff.numPros,
           totalAppointments: svc.totalAppointments,
           serviceCost: svc.serviceCost
         };
+        if (Array.isArray(svc.pricingOptions) && svc.pricingOptions.length > 0) {
+          const chosen = svc.pricingOptions[svc.selectedOption || 0];
+          entry.selectedOption = { index: svc.selectedOption || 0, name: chosen?.name || null, of: svc.pricingOptions.length };
+        }
         if (svc.isRecurring && svc.recurringFrequency) {
           entry.recurring = `${svc.recurringFrequency.type} (${svc.recurringFrequency.occurrences} events)`;
         }
@@ -2129,4 +2139,4 @@ function buildVerifiedState(proposalData, customization) {
   return state;
 }
 
-export { executeTool, TOOL_HANDLERS };
+export { executeTool, TOOL_HANDLERS, buildVerifiedState };
