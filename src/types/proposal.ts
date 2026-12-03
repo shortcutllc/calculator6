@@ -85,7 +85,7 @@ export interface Service {
   // Massage-specific fields
   massageType?: 'chair' | 'table' | 'massage';
   // Nails-specific fields
-  nailsType?: 'nails' | 'nails-hand-massage';
+  nailsType?: 'nails' | 'nails-hand-massage' | 'express-manicure';
   // Assisted-stretch sub-type (hourly service, modeled on massage).
   stretchType?: 'chair' | 'table';
   // Catalog ids for the flat class-style services (priced like mindfulness).

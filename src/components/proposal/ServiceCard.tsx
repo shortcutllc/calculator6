@@ -16,6 +16,7 @@ import PricingOptionsSelector, { PricingOptionVariant } from './PricingOptionsSe
 import {
   MASSAGE_TYPE_DESC,
   NAILS_TYPE_DESC,
+  nailsTypeName,
   STRETCH_TYPE_DESC,
   SERVICE_DESC,
   SERVICE_DISPLAY,
@@ -248,7 +249,7 @@ const ServiceCard: React.FC<ServiceCardProps> = ({
     : isMassage
     ? // massage chair/table is shown via the format selector, not a label
       null
-    : service.nailsType && service.nailsType !== 'nails'
+    : service.nailsType && service.nailsType !== 'nails' && !nailsTypeName(service)
     ? cap(service.nailsType.replace(/-/g, ' '))
     : (service as any).stretchType && (service as any).stretchType !== 'stretch'
     ? `${cap((service as any).stretchType)} stretch`
@@ -440,7 +441,7 @@ const ServiceCard: React.FC<ServiceCardProps> = ({
                     ? service.mindfulnessServiceName ||
                       SERVICE_DISPLAY[service.serviceType] ||
                       'Mindfulness'
-                    : SERVICE_DISPLAY[service.serviceType] || service.serviceType}
+                    : nailsTypeName(service) || SERVICE_DISPLAY[service.serviceType] || service.serviceType}
                 </CardHeading>
                 {/* Recurring partner badge — purple chip when this service is
                     explicitly flagged as recurring on the data. Mirrors V1's

@@ -118,10 +118,11 @@ Massage services have an optional massageType field: "chair", "table", or "massa
 - If user says "table massage" → serviceType: "massage", massageType: "table"
 
 ### Nails Types
-Nails services have an optional nailsType field: "nails" (classic, 30 min) or "nails-hand-massage" (35 min).
+Nails services have an optional nailsType field: "nails" (classic, 30 min), "nails-hand-massage" (35 min) or "express-manicure" (20 min; the client page titles it "Express Manicures").
 - Pass nailsType in the event object when creating, or in updates when editing.
 - If user says "nails" or "manicure" → serviceType: "nails", nailsType: "nails"
 - If user says "nails and hand massage" or "mani with hand massage" → serviceType: "nails", nailsType: "nails-hand-massage"
+- If user says "express manicure" or "express mani" → serviceType: "nails", nailsType: "express-manicure" (20 minute appointments). Changing nailsType with update_service sets that type's appointment length unless you also pass appTime.
 
 ### Headshot Tiers
 | Tier | Pro Rate | Retouching | Appt Time | Default Hours |
@@ -309,7 +310,7 @@ When editing proposals, use these operations:
 - set_proposal_field: Set proposal-wide fields not covered by other ops. Required: field (one of "startUnselected", "signupLink", "signupLinkTitle", "signupLinkDescription", "heroTitle", "accountTeamMemberEmail", "eventType") and value. Pass empty string or null to clear the field.
 
 Field aliases for update_service: appointmentTime→appTime, hours→totalHours, pros→numPros, rate→hourlyRate, discount→discountPercent
-update_service also accepts: massageType ("chair"|"table"|"massage"), nailsType ("nails"|"nails-hand-massage"), headshotTier ("basic"|"premium"|"executive"), mindfulnessType ("intro"|"drop-in"|"mindful-movement"), optionsSelectedDefault (false → service starts unchecked on the client view), optionsFrequency (default frequency on the "X per year" picker)
+update_service also accepts: massageType ("chair"|"table"|"massage"), nailsType ("nails"|"nails-hand-massage"|"express-manicure"), headshotTier ("basic"|"premium"|"executive"), mindfulnessType ("intro"|"drop-in"|"mindful-movement"), optionsSelectedDefault (false → service starts unchecked on the client view), optionsFrequency (default frequency on the "X per year" picker)
 
 ## V2 Client-View Controls (build-your-own + sidebar extras)
 The redesigned client viewer lets staff shape how the proposal lands for the prospect. Use these when the user asks for behavior that doesn't fit standard ops.
@@ -404,7 +405,7 @@ const TOOLS = [
             properties: {
               serviceType: { type: 'string', enum: ['massage', 'facial', 'nails', 'hair', 'beard-trim', 'makeup', 'hair-makeup', 'headshot-hair-makeup', 'headshot', 'mindfulness', 'mindfulness-soles', 'mindfulness-movement', 'mindfulness-pro', 'mindfulness-cle', 'mindfulness-pro-reactivity'], description: 'Service type. For CLE mindfulness use "mindfulness-cle". For soles of the feet use "mindfulness-soles".' },
               massageType: { type: 'string', enum: ['chair', 'table', 'massage'], description: 'For massage services only: chair, table, or general massage' },
-              nailsType: { type: 'string', enum: ['nails', 'nails-hand-massage'], description: 'For nails services only: classic nails (30 min) or nails + hand massages (35 min)' },
+              nailsType: { type: 'string', enum: ['nails', 'nails-hand-massage', 'express-manicure'], description: 'For nails services only: classic nails (30 min), nails + hand massages (35 min) or express manicures (20 min)' },
               headshotTier: { type: 'string', enum: ['basic', 'premium', 'executive'], description: 'For headshot services only: basic ($400/hr), premium ($500/hr), executive ($600/hr)' },
               locationName: { type: 'string', description: 'Short location name like "NYC", "SF Office", "LA HQ" — NOT a full street address' },
               officeAddress: { type: 'string', description: 'Full office street address (e.g., "350 5th Ave, New York NY 10118")' },

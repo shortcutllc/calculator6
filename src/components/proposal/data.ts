@@ -93,7 +93,21 @@ export const MASSAGE_TYPE_DESC: Record<string, string> = {
 export const NAILS_TYPE_DESC: Record<string, string> = {
   'nails-hand-massage':
     'Classic in-office manicures paired with a relaxing hand massage. Employees get a full reset — shape, buff, polish, plus a quick tension-release in the wrists and forearms.',
+  // The coordinator's Express Manicure (mani_05): "includes nail shaping and
+  // your choice of polish" (Will, 2026-12-03).
+  'express-manicure':
+    'Each person gets a 20 minute express manicure at the office, with nail shaping and their choice of polish.',
 };
+
+// Nails sub-types that the card names on their own. Classic and hand-massage
+// nails keep the generic "Nails" title.
+export const NAILS_TYPE_NAME: Record<string, string> = {
+  'express-manicure': 'Express Manicures',
+};
+
+/** The card title a nails sub-type gives a service, if it has its own. */
+export const nailsTypeName = (service: { serviceType?: string; nailsType?: string }): string | undefined =>
+  service.serviceType === 'nails' && service.nailsType ? NAILS_TYPE_NAME[service.nailsType] : undefined;
 
 // Assisted-stretch sub-type copy, keyed by `stretchType`.
 export const STRETCH_TYPE_DESC: Record<string, string> = {

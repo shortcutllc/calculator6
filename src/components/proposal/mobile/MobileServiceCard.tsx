@@ -7,6 +7,7 @@ import { SERVICE_CONTENT } from '../sections/serviceContent';
 import {
   MASSAGE_TYPE_DESC,
   NAILS_TYPE_DESC,
+  nailsTypeName,
   STRETCH_TYPE_DESC,
   SERVICE_DESC,
   SERVICE_DISPLAY,
@@ -75,7 +76,7 @@ const MobileServiceCard: React.FC<MobileServiceCardProps> = (props) => {
 
   const displayName = isMindful
     ? service.mindfulnessServiceName || SERVICE_DISPLAY[type] || 'Mindfulness'
-    : SERVICE_DISPLAY[type] || type;
+    : nailsTypeName(service) || SERVICE_DISPLAY[type] || type;
 
   const variantDesc =
     isMassage && service.massageType

@@ -12,6 +12,7 @@ import CLEAccreditationSection from './sections/CLEAccreditationSection';
 import {
   MASSAGE_TYPE_DESC,
   NAILS_TYPE_DESC,
+  nailsTypeName,
   STRETCH_TYPE_DESC,
   SERVICE_DESC,
   SERVICE_DISPLAY,
@@ -87,7 +88,7 @@ const ServiceCardRefresh: React.FC<ServiceCardProps> = (props) => {
   const isCLE = type.startsWith('mindfulness-cle');
   const displayName = isMindful
     ? service.mindfulnessServiceName || SERVICE_DISPLAY[type] || 'Mindfulness'
-    : SERVICE_DISPLAY[type] || type;
+    : nailsTypeName(service) || SERVICE_DISPLAY[type] || type;
 
   // Description resolution mirrors ServiceCard.
   const variantDesc =

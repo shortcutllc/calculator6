@@ -28,6 +28,8 @@ export const COORDINATOR_SERVICES = [
   { id: 'mani_02', title: 'Nail Clean Up', type: 'Nails' },
   { id: 'mani_03', title: 'Gel Manicure', type: 'Nails' },
   { id: 'mani_04', title: 'Gel Removal', type: 'Nails' },
+  { id: 'mani_05', title: 'Express Manicure', type: 'Nails' },
+  { id: 'mani_06', title: 'Express Nail Clean Up', type: 'Nails' },
   { id: 'nails_handmassage_01', title: 'Manicure + Hand Massage', type: 'Nails' },
   { id: 'pedi_01', title: 'Dry Pedicure', type: 'Nails' },
   // Hair
@@ -83,6 +85,7 @@ export const PROPOSAL_TO_COORDINATOR_TYPE = {
   'beard-trim': 'Hair',
   'nails': 'Nails',
   'nails-hand-massage': 'Nails',
+  'express-manicure': 'Nails',
   'headshot': 'Photo',
   'mindfulness': 'Mindfulness',
   'mindfulness-cle': 'Mindfulness',
@@ -103,6 +106,7 @@ const DEFAULT_SERVICE_MATCH = {
   'beard-trim': 'e_07',       // Beard Trim
   'nails': 'mani_01',         // Classic Manicure
   'nails-hand-massage': 'nails_handmassage_01',
+  'express-manicure': 'mani_05', // Express Manicure
   'headshot': 'headshot_04',  // Headshot Only
   'mindfulness': 'mindfulness_01', // Introduction to Mindfulness
   'mindfulness-cle': 'mindfulness_cle', // Mindfulness CLE: Ethics & Attorney Well-Being
@@ -114,6 +118,12 @@ const DEFAULT_SERVICE_MATCH = {
   'mindfulness-pro-reactivity': 'mindfulness_02',
   'makeup': 'makeup_01',      // Makeup
 };
+
+/** The key a proposal service matches the coordinator's services by: its nails
+ *  sub-type for nails, else its service type. */
+function matchKey(s) {
+  return s.serviceType === 'nails' && s.nailsType && s.nailsType !== 'nails' ? s.nailsType : s.serviceType || '';
+}
 
 export function findBestServiceMatch(proposalServiceType, massageFormat) {
   const type = String(proposalServiceType || '').toLowerCase();
@@ -380,7 +390,7 @@ export function serviceNoun(serviceType, massageFormat) {
   if (t === 'table-massage' || (t === 'massage' && massageFormat === 'table')) return 'table massage';
   if (t === 'massage') return 'massage';
   if (t === 'hair' || t === 'beard-trim' || t === 'grooming' || t === 'blowout') return 'hair';
-  if (t === 'nails' || t === 'nails-hand-massage') return 'nail';
+  if (t === 'nails' || t === 'nails-hand-massage' || t === 'express-manicure') return 'nail';
   if (t === 'facial' || t === 'facials') return 'facial';
   if (t === 'makeup') return 'makeup';
   if (t === 'headshot' || t === 'headshots') return 'headshot';
@@ -486,7 +496,10 @@ export function buildInitialEvents(proposal, surveyResponse) {
       // Map services with smart matching
       const formServices = services.map(s => {
         const format = s.massageType === 'table' || s.massageType === 'chair' ? s.massageType : surveyFormat;
-        const match = findBestServiceMatch(s.serviceType || '', format);
+        // A nails line matches by its sub-type (express manicure, manicure +
+        // hand massage) when it has one, so the event gets that coordinator
+        // service rather than a Classic Manicure.
+        const match = findBestServiceMatch(matchKey(s), format);
         return {
           proposalServiceType: s.serviceType || '',
           proposalNumPros: s.numPros || 1,

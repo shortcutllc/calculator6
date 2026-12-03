@@ -17,7 +17,7 @@ import {
   conferenceRate,
   applyConferenceRates
 } from './pricing-engine.js';
-import { applyServiceDefaults, normalizeDate, sortDates } from './proposal-assembler.js';
+import { applyServiceDefaults, normalizeDate, sortDates, NAILS_TYPES, NAILS_APP_TIME } from './proposal-assembler.js';
 import { appointmentOptions, applySelectedSetup, startingChoice } from './appointment-options.js';
 import {
   getHolidayPackage,
@@ -469,9 +469,19 @@ function handleUpdateService(proposalData, customization, proposalRecord, op) {
         appliedUpdates.push(`${key} → ${value}`);
       }
       else if (key === 'nailsType') {
-        // String enum — preserve as-is.
+        if (!NAILS_TYPES.includes(value)) {
+          throw new Error(`update_service: nailsType must be one of ${NAILS_TYPES.join(', ')}. Got "${value}".`);
+        }
         service[key] = value;
         appliedUpdates.push(`${key} → ${value}`);
+        // A new nails type brings its own appointment length (classic 30,
+        // hand massage 35, express 20), as the staff editor does, unless this
+        // edit sets appTime too.
+        const setsAppTime = Object.keys(updates).some((k) => (fieldAliases[k] || k) === 'appTime');
+        if (!setsAppTime && NAILS_APP_TIME[value] && service.appTime !== NAILS_APP_TIME[value]) {
+          service.appTime = NAILS_APP_TIME[value];
+          appliedUpdates.push(`appTime → ${service.appTime} (the ${value} length)`);
+        }
       }
       else {
         service[key] = typeof value === 'number' ? value : Number(value) || value;

@@ -144,6 +144,7 @@ const SERVICE_NAMES = {
   'table-massage': 'Table Massage',
   nails: 'Manicure',
   'nails-hand-massage': 'Manicure & Hand Massage',
+  'express-manicure': 'Express Manicure',
   facial: 'Facial',
   facials: 'Facial',
   hair: 'Hair & Styling',
@@ -176,7 +177,7 @@ export function invoiceServiceName(service) {
     if (service.massageType === 'chair') return 'Chair Massage';
     if (service.massageType === 'table') return 'Table Massage';
   }
-  if (type === 'nails' && service.nailsType === 'nails-hand-massage') return SERVICE_NAMES['nails-hand-massage'];
+  if (type === 'nails' && (service.nailsType === 'nails-hand-massage' || service.nailsType === 'express-manicure')) return SERVICE_NAMES[service.nailsType];
   if (SERVICE_NAMES[type]) return SERVICE_NAMES[type];
   if (!type) return 'Wellness';
   return type

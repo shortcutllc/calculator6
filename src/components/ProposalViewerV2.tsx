@@ -354,6 +354,7 @@ const MASSAGE_TYPE_OPTIONS: Array<{ value: string; label: string }> = [
 const NAILS_TYPE_OPTIONS: Array<{ value: string; label: string }> = [
   { value: 'nails', label: 'Classic' },
   { value: 'nails-hand-massage', label: '+ Hand massage' },
+  { value: 'express-manicure', label: 'Express manicure (20 min)' },
 ];
 
 const STRETCH_TYPE_OPTIONS: Array<{ value: string; label: string }> = [
@@ -1081,7 +1082,7 @@ const ProposalViewerV2: React.FC = () => {
   const handleNailsTypeChange = (loc: string, date: string, idx: number, nt: string) => {
     if (!editedData || !isEditing) return;
     const current = editedData.services[loc][date].services[idx];
-    const newAppTime = nt === 'nails-hand-massage' ? 35 : 30;
+    const newAppTime = nt === 'nails-hand-massage' ? 35 : nt === 'express-manicure' ? 20 : 30;
     const next: any = { ...current, nailsType: nt, appTime: newAppTime };
     const { totalAppointments, serviceCost, proRevenue } = calculateServiceResults(next);
     next.totalAppointments = totalAppointments;

@@ -254,6 +254,9 @@ const getServiceDescription = (service: any): string => {
       if (nailsType === 'nails-hand-massage') {
         return "Experience a manicure and hand massage that combine expert care with calming touch, leaving employees relaxed, refreshed, and confidently polished.";
       }
+      if (nailsType === 'express-manicure') {
+        return "Each person gets a 20 minute express manicure at the office, with nail shaping and their choice of polish.";
+      }
       return "Experience manicures and pedicures that blend relaxation with elegance, offering a pampered escape that leaves employees refreshed and polished.";
     case 'hair':
       return "Our office hair services menu offers precision cuts, professional styling, and grooming essentials, designed to keep employees looking sharp and feeling confident right at the workplace.";
@@ -1922,7 +1925,7 @@ export const StandaloneProposalViewer: React.FC = () => {
                                         {service.serviceType === 'nails' && service.nailsType && (
                                           <div className="mt-3 text-sm">
                                             <span className="font-bold text-shortcut-navy-blue">Nails Type:</span>
-                                            <span className="ml-2 text-text-dark">{service.nailsType === 'nails-hand-massage' ? 'Nails + Hand Massages' : 'Classic Nails'}</span>
+                                            <span className="ml-2 text-text-dark">{service.nailsType === 'nails-hand-massage' ? 'Nails + Hand Massages' : service.nailsType === 'express-manicure' ? 'Express Manicures (20 min)' : 'Classic Nails'}</span>
                                           </div>
                                         )}
                                       </div>

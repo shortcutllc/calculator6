@@ -21,6 +21,12 @@ import {
 import { getCLEStateConfig } from './cle-state-configs.js';
 import { appointmentOptions, applySelectedSetup, startingChoice } from './appointment-options.js';
 
+/** Appointment length for each nails type when none is given (the staff
+ *  editor's handleNailsTypeChange uses the same numbers). Express manicures
+ *  are the coordinator's Express Manicure (mani_05). */
+export const NAILS_TYPES = ['nails', 'nails-hand-massage', 'express-manicure'];
+export const NAILS_APP_TIME = { nails: 30, 'nails-hand-massage': 35, 'express-manicure': 20 };
+
 /**
  * Apply service defaults to an event, filling in any missing fields.
  * Handles headshot tiers and mindfulness types as special cases.
@@ -133,8 +139,8 @@ function applyServiceDefaults(event) {
   // Nails type (classic nails or nails + hand massages)
   if (serviceType === 'nails' && event.nailsType) {
     service.nailsType = event.nailsType;
-    if (event.nailsType === 'nails-hand-massage' && !event.appTime) {
-      service.appTime = 35;
+    if (!event.appTime && NAILS_APP_TIME[event.nailsType]) {
+      service.appTime = NAILS_APP_TIME[event.nailsType];
     }
   }
 
