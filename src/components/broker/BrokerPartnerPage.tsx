@@ -80,7 +80,7 @@ const CENCORA_CLIP = 'https://oxigtmlqqfbhzekpdalt.supabase.co/storage/v1/object
 type HowCard = { k: string; title: string; body: string; vis: 'logos' | 'photo' | 'funds'; img?: string; alt?: string; cap?: string; pos?: string; fill?: string };
 const HOW_CARDS: HowCard[] = [
   { k: 'About Shortcut', title: 'One vendor. Every service.', vis: 'logos',
-    body: 'Shortcut is an all-in-one corporate wellness provider that brings massage, mindfulness, haircuts and headshots to companies like DraftKings, BCG and PwC.' },
+    body: 'Shortcut is an all-in-one corporate wellness provider that brings massage, meditation, beauty and more to companies across the US.' },
   { k: 'For {name}', title: 'Custom offering. No logistics.', vis: 'photo',
     img: '/ds-assets/gallery/tile-massage.webp', alt: 'Chair massage at a client’s office', pos: 'center 30%',
     body: 'We shape a program around each client. Your team can track utilization and employee reviews without any logistical headaches. That’s our promise.' },
