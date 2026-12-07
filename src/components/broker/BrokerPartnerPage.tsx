@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type React from 'react';
 import { createPortal } from 'react-dom';
 import { useParams } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
@@ -163,18 +162,19 @@ const SLOTS = ['10:00', '10:20', '10:40', '11:00', '11:20', '11:40'];
 /* The hero's service pills: the getshortcut.co homepage hero's six, exactly
    (Will, 2026-12-07: "the same as getshortcut.co main hero, with the same
    animations"; shortcut repo frontend/components/HomeHero2.vue). Each drops
-   in from above and settles at its own tilt, the bottom row first; on hover
-   the name rolls up and a one-word reaction rolls in. */
-const PILLS: { label: string; react: string; emoji?: boolean; fill: string; tilt: string; delay: number }[][] = [
+   in from above and lands straight (Will, 2026-12-07: no tilt, "have them
+   lay normally"), the bottom row first; on hover the name rolls up and a
+   one-word reaction rolls in. */
+const PILLS: { label: string; react: string; emoji?: boolean; fill: string; delay: number }[][] = [
   [
-    { label: 'Massage', react: 'aaaah', fill: '#9EFAFF', tilt: '-1deg', delay: 0.95 },
-    { label: 'Hair', react: 'snip', fill: '#FEDC64', tilt: '2deg', delay: 1.13 },
-    { label: 'Beauty', react: 'fresh', fill: '#F7BBFF', tilt: '-1.5deg', delay: 1.31 },
+    { label: 'Massage', react: 'aaaah', fill: '#9EFAFF', delay: 0.95 },
+    { label: 'Hair', react: 'snip', fill: '#FEDC64', delay: 1.13 },
+    { label: 'Beauty', react: 'fresh', fill: '#F7BBFF', delay: 1.31 },
   ],
   [
-    { label: 'Meditation', react: 'shhh', fill: '#C7CBFB', tilt: '1.5deg', delay: 0.4 },
-    { label: 'Movement', react: '💪', emoji: true, fill: '#A9F0CC', tilt: '-2deg', delay: 0.58 },
-    { label: 'Headshots', react: '📸', emoji: true, fill: '#FFCBA6', tilt: '1deg', delay: 0.76 },
+    { label: 'Meditation', react: 'shhh', fill: '#C7CBFB', delay: 0.4 },
+    { label: 'Movement', react: '💪', emoji: true, fill: '#A9F0CC', delay: 0.58 },
+    { label: 'Headshots', react: '📸', emoji: true, fill: '#FFCBA6', delay: 0.76 },
   ],
 ];
 
@@ -413,7 +413,7 @@ function Page({ partner }: { partner: BrokerPartner }) {
               {PILLS.map((row, r) => (
                 <div key={r} className="hb-pile-row">
                   {row.map((p) => (
-                    <a key={p.label} href="#services" className="hb-pill" style={{ background: p.fill, animationDelay: `${p.delay}s`, ['--tilt' as string]: p.tilt } as React.CSSProperties}>
+                    <a key={p.label} href="#services" className="hb-pill" style={{ background: p.fill, animationDelay: `${p.delay}s` }}>
                       <span className="hb-pill-in">
                         <span className="hb-w"><span className="hb-w1">{p.label}</span><span className={`hb-w2${p.emoji ? ' is-emoji' : ''}`} aria-hidden="true">{p.react}</span></span>
                         <Arrow />
