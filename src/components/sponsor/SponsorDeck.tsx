@@ -6,6 +6,7 @@ import { buildLoungeDemoLink } from '../../utils/demoSignupLink';
 import { fetchPublicSponsorDeck, fetchSponsorDeckPreview, fetchOrganizerDeckPreview, deckUrl } from '../../services/sponsorPageService';
 import type { DeckTierId, SponsorDeckConfig } from '../../types/sponsorPage';
 import StationModal, { useGalleryByKey } from './StationModal';
+import GalleryStrip, { type GalleryPhoto } from './GalleryStrip';
 import { ShortcutLockup as InlineLockup } from './ShortcutLockup';
 import NavLockup from '../sterling/ShortcutLockup';
 import { Sec, CountTo } from '../sterling/swMotion';
@@ -15,6 +16,7 @@ import { SPONSOR_SERVICES, type SponsorServiceId } from '../../utils/sponsorPack
 import '../sterling/sterling-partner.css';
 import '../sterling/sterling-sections.css';
 import '../../styles/sponsor-deck.css';
+import '../../styles/option-cards.css';
 
 /* ─────────────────────────────────────────────
    Sponsor deck: what the ORGANIZER sends its SPONSORS to sell the lounge,
@@ -109,7 +111,7 @@ const HERO_PHOTOS = [
    sponsored; it is portrait but shown wide, because a narrow card shrank
    the lounge and its label covered the massage. `wide` cards take the 3:2
    photos. */
-const GALLERY: { img: string; alt: string; k: string; v: string; wide?: boolean; pos?: string }[] = [
+const GALLERY: GalleryPhoto[] = [
   { img: '/aacsb/deans-lounge-massage.jpg', alt: 'Chair massage in the wellness lounge the University of Cincinnati sponsored at the AACSB Deans Conference', k: 'Chair massage', v: 'AACSB Deans Conference', wide: true, pos: 'center 58%' },
   { img: '/conference/tradestation/ts-hair-2.jpg', alt: 'A stylist at TradeStation’s Fresh Look event', k: 'Haircuts', v: 'TradeStation’s Fresh Look', pos: 'center 25%' },
   { img: '/crystal-sound-bath-rooftop.webp', alt: 'A sound bath on a rooftop', k: 'Sound bath', v: 'A group session on a rooftop', wide: true },
@@ -463,19 +465,7 @@ function Deck({ cfg, isStatic, preview, onDownload }: { cfg: SponsorDeckConfig; 
             <p className="sw-lead sw-in-rise sd-head-lead">Photos from lounges and stations Shortcut has run, from the AACSB Deans Conference, Workhuman Live and TradeStation to client offices.</p>
           </div>
         </div>
-        <div className="sd-gal sw-in-rise">
-          <div className="sd-gal-track">
-            {(isStatic ? [0] : [0, 1, 2]).map((pass) => GALLERY.map((g) => (
-              <figure key={`${pass}${g.img}`} className={`sd-gal-ev${g.wide ? ' sd-gal-ev--wide' : ''}`} aria-hidden={pass ? true : undefined}>
-                <span className="sd-gal-ph" role="img" aria-label={pass ? undefined : g.alt} style={{ backgroundImage: `url('${g.img}')`, backgroundPosition: g.pos }} />
-                <figcaption className="sd-gal-lab">
-                  <span className="sd-gal-k">{g.k}</span>
-                  <span className="sd-gal-v">{g.v}</span>
-                </figcaption>
-              </figure>
-            )))}
-          </div>
-        </div>
+        <GalleryStrip photos={GALLERY} still={isStatic} />
       </Sec>
 
       {/* ══════════ WHO ATTENDS (only with the conference's own facts) ══════════ */}

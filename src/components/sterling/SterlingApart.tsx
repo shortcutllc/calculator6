@@ -109,7 +109,8 @@ const PARK_OFFSET = 118 - SHEET_TOP;
 
 const EVENT_LINE = 'Seated massage with a licensed Massage Pro. Free for employees.';
 
-function SignupPhone() {
+/** Also mounted by the broker partner page's "What sets Shortcut apart" (broker/HomeApart.tsx). */
+export function SignupPhone() {
   const rootRef = useRef<HTMLDivElement>(null);
   const reduced = usePrefersReducedMotion();
   const demo = useDemoTimeline(rootRef, reduced);

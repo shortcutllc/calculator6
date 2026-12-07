@@ -1,0 +1,54 @@
+/* ─────────────────────────────────────────────
+   Option cards (`.sd-opts` of `.sp-ben` cards: a chip, a title, a price,
+   a sentence and an Included list), shared by the sponsor deck's
+   Sponsorship options and the broker partner pages' Packages. Moved
+   verbatim out of sponsor-deck.css (2026-12-07). The cards themselves are
+   Sterling's `.sp-ben` (sterling-sections.css).
+   ───────────────────────────────────────────── */
+
+/* ── Sponsorship options ── */
+.sp .sd-opts { margin: 56px 0 0; padding: 0; list-style: none; display: grid; gap: 24px; }
+.sp .sd-opts--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.sp .sd-opts--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 900px; margin-inline: auto; }
+.sp .sd-opts--1 { grid-template-columns: minmax(0, 1fr); max-width: 480px; margin-inline: auto; }
+.sp .sd-opts .sp-ben { min-height: 0; }
+.sp .sd-opts .sp-ben-h { text-wrap: balance; }
+/* Every chip is a light fill, so its text is navy (Sterling's dark card sets white). */
+/* The chip never breaks inside. When the cards are too narrow for the chip
+   and "1 available" side by side (the widest pair is 236px), every card
+   stacks them together, with the same height, so the headings stay level. */
+.sp .sd-opts .sp-ben { container-type: inline-size; }
+.sp .sd-opts .sp-ben .sp-ben-chip { color: #003756; white-space: nowrap; }
+.sp .sd-opt-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
+@container (max-width: 239px) {
+  .sp .sd-opt-top { flex-direction: column; align-items: flex-start; justify-content: flex-start; min-height: 58px; }
+}
+.sp .sd-opt-avail { font-size: 13px; font-weight: 700; color: #45596A; white-space: nowrap; }
+.sp .sp-ben--dark .sd-opt-avail { color: rgba(255, 255, 255, .86); }
+/* Under the heading: the organizer's price, a labeled sample (staff
+   preview only), or "Price set by <organizer>". */
+.sp .sd-opt-price { margin: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
+.sp .sd-opt-price-v { font-size: 30px; line-height: 1; font-weight: 800; letter-spacing: -.02em; color: #003756; font-variant-numeric: tabular-nums; }
+.sp .sp-ben--dark .sd-opt-price-v { color: #9EFAFF; }
+.sp .sd-opt-sample { font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #45596A; border: 1.5px solid #45596A; border-radius: 9999px; padding: 4px 9px; white-space: nowrap; }
+.sp .sp-ben--dark .sd-opt-sample { color: #fff; border-color: rgba(255, 255, 255, .7); }
+.sp .sd-opt-price-tbd { margin: 0; font-size: 16px; font-weight: 700; color: #003756; }
+.sp .sp-ben--dark .sd-opt-price-tbd { color: #9EFAFF; }
+.sp .sd-sample-note { margin: 14px 0 0; font-size: 15px; font-weight: 600; color: #45596A; }
+.sp .sd-opt-body { margin: 0; font-size: 16.5px; line-height: 1.5; color: #2A5468; text-wrap: pretty; }
+.sp .sp-ben--dark .sd-opt-body { color: rgba(255, 255, 255, .86); }
+/* "Included": a hairline, a small label, then the lines. */
+.sp .sd-opt-inc { margin-top: 6px; padding-top: 18px; border-top: 1px solid #E2E9E8; display: flex; flex-direction: column; gap: 12px; }
+.sp .sp-ben--dark .sd-opt-inc { border-top-color: rgba(255, 255, 255, .15); }
+.sp .sd-opt-inc-k { margin: 0; font-size: 12px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; color: #45596A; }
+.sp .sp-ben--dark .sd-opt-inc-k { color: rgba(255, 255, 255, .72); }
+.sp .sd-opt-lines { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; }
+.sp .sd-opt-lines li { display: flex; align-items: flex-start; gap: 10px; font-size: 16px; line-height: 1.45; color: #2A5468; }
+.sp .sp-ben--dark .sd-opt-lines li { color: rgba(255, 255, 255, .86); }
+.sp .sd-opt-lines svg { flex: none; margin-top: 3px; }
+
+/* ── Phones and small tablets (screen only, so print keeps desktop) ── */
+@media screen and (max-width: 1023px) {
+  .sp .sd-opts { grid-template-columns: 1fr !important; gap: 16px; margin-top: 40px; max-width: none; }
+  .sp .sd-opts .sp-ben { padding: 28px 24px 30px; }
+}

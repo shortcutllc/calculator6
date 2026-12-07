@@ -91,6 +91,7 @@ const BookACallLanding = lazy(() => import('./components/BookACallLanding'));
 const BookACallLandingRefresh = lazy(() => import('./components/BookACallLandingRefresh'));
 const WellnessFundsOnePager = lazy(() => import('./components/WellnessFundsOnePager'));
 const SterlingPartnerPage = lazy(() => import('./components/SterlingPartnerPage'));
+const BrokerPartnerPage = lazy(() => import('./components/broker/BrokerPartnerPage'));
 const SurveyManager = lazy(() => import('./components/SurveyManager'));
 const SurveyDisplay = lazy(() => import('./components/SurveyDisplay'));
 const SurveyResultsPublic = lazy(() => import('./components/SurveyResultsPublic'));
@@ -670,6 +671,20 @@ function App() {
                     </div>
                   }>
                     <SterlingPartnerPage />
+                  </Suspense>
+                }
+              />
+              {/* Broker partner pages (broker/brokerPartners.ts), e.g. /partners/sequoia.
+                  /partners/sterling above is a static route, so it still wins. */}
+              <Route
+                path="/partners/:slug"
+                element={
+                  <Suspense fallback={
+                    <div className="min-h-screen flex items-center justify-center">
+                      <LoadingSpinner size="large" />
+                    </div>
+                  }>
+                    <BrokerPartnerPage />
                   </Suspense>
                 }
               />

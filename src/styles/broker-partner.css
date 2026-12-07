@@ -1,0 +1,343 @@
+/* ─────────────────────────────────────────────
+   Broker partner page (/partners/:slug, BrokerPartnerPage.tsx). The page
+   runs on the conference partner page's system (`.spp`, sponsor-partner.css,
+   over the Sterling port). This file adds only what this page has that the
+   partner page does not. Everything is under `.spp.bpp`, the page root, so
+   it outranks the partner page's own `.spp` rules.
+   ───────────────────────────────────────────── */
+
+/* ── Section z ladder for this page's order: each section laps the one
+      above, so z rises down the page. ── */
+.spp.bpp .spp-hero { --sw-z: 1; }
+.spp.bpp .spp-how { --sw-z: 2; }
+.spp.bpp .spp-apart { --sw-z: 3; }
+.spp.bpp .spp-stations { --sw-z: 4; }
+.spp.bpp .bpp-gallery { --sw-z: 5; }
+.spp.bpp .bpp-packages { --sw-z: 6; }
+.spp.bpp .bpp-proof { --sw-z: 8; }
+.spp.bpp .spp-next { --sw-z: 9; }
+
+/* The headline's aqua line is its own block that only breaks between its
+   two sentences, never leaving one word on a line of its own. */
+.spp.bpp .bpp-h1-b { display: block; }
+.spp.bpp .bpp-nw { white-space: nowrap; }
+
+.spp.bpp .bpp-price-h2 { max-width: 22ch; }
+.spp.bpp .bpp-list-reset { margin: 0; list-style: none; }
+
+/* The hero's yellow tile holds a fund line, not a date. */
+.spp.bpp .spp-conf-t { max-width: 340px; }
+
+/* ── The About Shortcut card: a big 500+ over one row of client logos,
+      scrolling, faded at the edges, paused on hover. Logos are spaced with
+      margin, not gap, so half the track is exactly one set. ── */
+@keyframes bpp-logos { to { transform: translate3d(-50%, 0, 0) } }
+.spp.bpp .bpp-logos { height: 100%; background: #003756; display: flex; flex-direction: column; justify-content: center; align-items: stretch; overflow: hidden; }
+.spp.bpp .bpp-about-n { margin: 0; text-align: center; font-size: 64px; line-height: 1; font-weight: 800; letter-spacing: -.045em; color: #fff; }
+.spp.bpp .bpp-about-n span { color: #FF5050; }
+.spp.bpp .bpp-about-l { margin: 8px 0 26px; text-align: center; font-size: 14px; font-weight: 700; color: rgba(255, 255, 255, .82); }
+.spp.bpp .bpp-logos-row {
+  overflow: hidden; height: 32px; display: flex; align-items: center;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+.spp.bpp .bpp-logos-track { display: flex; align-items: center; width: max-content; animation: bpp-logos 46s linear infinite; will-change: transform; }
+.spp.bpp .bpp-logos-track img { display: block; width: auto; flex: none; margin-right: 40px; opacity: .94; }
+.spp.bpp .spp-how-card:hover .bpp-logos-track { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .spp.bpp .bpp-logos-track { animation: none; } }
+
+/* ── How it works card mocks, on the partner page's lead-list card ── */
+.spp.bpp .bpp-carrier { width: 64px; height: 24px; flex: none; object-fit: contain; object-position: left center; }
+.spp.bpp .bpp-rep-row { justify-content: space-between; padding: 8px 0; }
+.spp.bpp .bpp-rep-k { font-size: 12.5px; font-weight: 600; color: #45596A; }
+.spp.bpp .bpp-rep-v { font-size: 13px; font-weight: 800; color: #003756; white-space: nowrap; }
+
+/* ── Services: fund and Zoom flags, stacked top left on the card face ── */
+.spp.bpp .bpp-flags { position: absolute; left: 14px; top: 14px; z-index: 2; display: flex; flex-wrap: wrap; gap: 6px; pointer-events: none; }
+.spp.bpp .bpp-flags .sc-rc-flag { position: static; }
+.spp.bpp .sc-rc-flag--fund { background: #003756; color: #fff; }
+/* The partner rate: navy on white with a coral dot. Sterling's white on
+   coral reads at about 3.3:1, under the 4.5:1 small text needs. */
+.spp.bpp .sc-rc-flag--rate { background: #fff; color: #003756; display: inline-flex; align-items: center; gap: 6px; }
+.spp.bpp .sc-rc-flag--rate::before { content: ''; width: 7px; height: 7px; border-radius: 9999px; background: #FF5050; flex: none; }
+
+/* ── Pricing: the holiday builder's V2 service cards (HolidaySvcCard.vue).
+      Three option tiles across where a card has them, the card stacks on
+      phones, and "What's involved" sits under every card's head. ── */
+@media (max-width: 720px) {
+  .pv-root .bpp-svc-grid { grid-template-columns: 1fr; }
+  .pv-root .bpp-svc-grid .pv-svc-photo { min-height: 180px; }
+}
+.bpp-inv { padding: 18px 24px 20px; border-top: 1px solid #E2E9E8; }
+.bpp-inv-h { margin: 0 0 12px; font-size: 12px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; color: #45596A; }
+.bpp-inv-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.bpp-fact { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
+.bpp-fact-ic { width: 34px; height: 34px; flex: none; border-radius: 10px; display: flex; align-items: center; justify-content: center; box-shadow: inset 0 0 0 1px rgba(3, 34, 50, .08); }
+.bpp-fact-t { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.bpp-fact-t b { font-size: 14px; line-height: 1.3; font-weight: 700; color: #003756; }
+.bpp-fact-t span { font-size: 12.5px; line-height: 1.4; font-weight: 500; color: #45596A; }
+@media (max-width: 720px) {
+  .bpp-inv { padding: 16px 18px 18px; }
+  .bpp-inv-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+}
+
+/* ── "Learn more at getshortcut.co": the page's one call to action ── */
+.bpp-learn {
+  display: inline-flex; align-items: center; gap: 12px; height: 56px; padding: 0 22px 0 6px; border-radius: 9999px;
+  font-family: inherit; font-size: 16px; font-weight: 600; letter-spacing: -.01em; text-decoration: none; white-space: nowrap;
+  transition: transform .4s cubic-bezier(.22, 1, .36, 1), box-shadow .3s ease;
+}
+.bpp-learn b { font-weight: 800; }
+.bpp-learn:hover { transform: translateY(-2px); }
+.bpp-learn--navy { background: #003756; color: #fff; box-shadow: 0 10px 24px rgba(3, 34, 50, .22); }
+.bpp-learn--navy:hover { color: #fff; box-shadow: 0 16px 32px rgba(3, 34, 50, .28); }
+.bpp-learn--white { background: #fff; color: #003756; box-shadow: 0 10px 24px rgba(0, 0, 0, .18); }
+.bpp-learn--white:hover { color: #003756; }
+.bpp-learn-mark { width: 44px; height: 44px; flex: none; border-radius: 9999px; background: #fff; display: grid; place-items: center; }
+.bpp-learn--white .bpp-learn-mark { background: #F1F6F5; }
+.bpp-learn-mark img { width: 24px; height: 24px; display: block; }
+.spp.bpp .bpp-hero-link { display: inline-flex; align-items: center; gap: 6px; }
+@media screen and (max-width: 1023px) {
+  .bpp-learn { height: 52px; font-size: 15px; gap: 10px; }
+  .bpp-learn-mark { width: 40px; height: 40px; }
+}
+
+/* ── Hero pills: the homepage hero's hover, on top of the Sterling port's
+      drop (sterling-sections.css sp-pill-drop, which already lands each pill
+      at its --tilt). On hover the pill wiggles, its name rolls up and a
+      one-word reaction rolls in, and its neighbours lean away (shortcut repo
+      assets/web-home.css, "service pills"). ── */
+@keyframes bpp-pill-hover { 0% { transform: rotate(0) scale(1) } 40% { transform: rotate(-3deg) scale(1.04) } 70% { transform: rotate(1.5deg) scale(1.02) } 100% { transform: rotate(0) scale(1.03) } }
+.spp.bpp .hb-pile .hb-pill:hover .hb-pill-in { animation: bpp-pill-hover .6s cubic-bezier(.34, 1.56, .64, 1) both; }
+.spp.bpp .hb-pile > div:hover .hb-pill:not(:hover) .hb-pill-in { transform: translateY(2px) rotate(2deg) scale(.98); }
+.spp.bpp .hb-w { position: relative; display: inline-block; line-height: 1.3; clip-path: inset(-1px -60px); }
+.spp.bpp .hb-w1 { display: block; white-space: nowrap; will-change: transform; transition: transform .38s cubic-bezier(.4, 0, .7, 0), opacity .25s ease; }
+.spp.bpp .hb-w2 {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; white-space: nowrap; will-change: transform;
+  transform: translateY(130%); opacity: 0; font-weight: 800; letter-spacing: .01em;
+  transition: transform .5s cubic-bezier(.3, 1.25, .5, 1) .1s, opacity .3s ease .1s;
+}
+.spp.bpp .hb-w2.is-emoji { font-size: 18px; letter-spacing: 0; }
+.spp.bpp .hb-pile .hb-pill:hover .hb-w1 { transform: translateY(-130%); opacity: 0; transition: transform .32s cubic-bezier(.22, .9, .28, 1), opacity .2s ease; }
+.spp.bpp .hb-pile .hb-pill:hover .hb-w2 { transform: translateY(0); opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .spp.bpp .hb-pile .hb-pill:hover .hb-pill-in { animation: none; } }
+
+/* ── What sets Shortcut apart: the homepage's composition (HomeDeliver.vue,
+      HomeApart.tsx). Two 600px cards, then three of 480px, copy centred at
+      the top, art below; values are the homepage's inline styles. ── */
+.pv-root .pv-bento.bpp-ha { margin: 0; display: flex; flex-direction: column; gap: 24px; }
+.bpp-ha-row { display: grid; gap: 24px; }
+.bpp-ha-row--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.bpp-ha-row--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.bpp-ha-card { position: relative; height: 480px; border-radius: 28px; overflow: hidden; display: flex; flex-direction: column; padding: 40px 40px 0; box-sizing: border-box; }
+.bpp-ha-card--tall { height: 600px; }
+.bpp-ha-copy { position: relative; z-index: 2; display: flex; flex-direction: column; gap: 12px; align-items: center; text-align: center; }
+.bpp-ha-h3 { margin: 0; font-size: 26px; line-height: 1.15; font-weight: 600; letter-spacing: -.022em; color: #003756; text-wrap: balance; }
+.bpp-ha-h3--light { color: #fff; }
+.bpp-ha-p { margin: 0; max-width: 38ch; font-size: 16px; line-height: 1.5; font-weight: 500; color: #2A5468; text-wrap: pretty; }
+.bpp-ha-p--light { color: rgba(255, 255, 255, .78); }
+/* The sign-up phone: SterlingApart's SignupPhone, placed and sized as the
+   homepage places <SignupDemo class="wd-msd--tall"> (web-home.css: 340 by
+   736, 200px down, scaled .84 from the top, running off the card's foot).
+   The phone's own rules are sterling-apart.css's, copied here because that
+   file also restyles the dashboard, map and checklist this section shares. */
+.bpp .bpp-ha-phone { position: absolute; inset: 0; }
+.bpp .bpp-ha-phone .sw-demo-stage { position: absolute; inset: 0; }
+.bpp .bpp-ha-phone .wd-msd {
+  position: absolute; left: 50%; top: 200px; width: 340px; height: 736px; margin: 0;
+  transform: translate(-50%, 0) scale(.84); transform-origin: 50% 0;
+}
+.bpp .bpp-ha-phone .wd-phone {
+  position: relative; width: 100%; height: 100%; box-sizing: border-box; padding: 11px;
+  border-radius: 58px; background: #fff;
+  box-shadow: 0 22px 54px rgba(3, 34, 50, .30), 0 0 0 1px rgba(3, 34, 50, .07), 0 1px 0 1px rgba(255, 255, 255, .6) inset;
+}
+.bpp .bpp-ha-phone .wd-island {
+  position: absolute; top: 20px; left: 50%; transform: translateX(-50%);
+  width: 112px; height: 32px; border-radius: 9999px; background: #0c0d12; z-index: 50;
+}
+.bpp .bpp-ha-phone .msd-host { width: 100%; height: 100%; }
+.bpp .bpp-ha-phone .wd-phone .msd-screen { height: 100%; aspect-ratio: auto; border-radius: 48px; box-shadow: none; }
+.bpp .bpp-ha-phone .md-viewport::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 46px;
+  background: #fff; z-index: 40; pointer-events: none;
+}
+.bpp .bpp-ha-phone .md-content { padding-top: 46px; }
+.bpp .bpp-ha-phone .md-screen { animation: none; }
+.bpp .bpp-ha-phone .lt-input { font-weight: 400; }
+.bpp .bpp-ha-phone .lt-slot:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(9, 54, 79, .12); }
+.bpp .bpp-ha-phone .lt-btn { height: auto; letter-spacing: inherit; }
+.bpp .bpp-ha-phone .lt-btn:hover { transform: none; }
+.bpp .bpp-ha-phone .lt-btn-coral { box-shadow: none; }
+.bpp .bpp-ha-phone .lt-btn-secondary:hover { background: transparent; }
+.bpp .bpp-ha-phone .lt-eyebrow { display: block; }
+.bpp .bpp-ha-phone .lt-h2 { text-wrap: wrap; }
+.bpp .bpp-ha-phone .md-notif {
+  position: absolute; top: 48px; left: 12px; right: 12px; z-index: 60; box-sizing: border-box;
+  display: flex; align-items: flex-start; gap: 11px;
+  background: rgba(255, 255, 255, .97); border-radius: 18px; padding: 12px 14px;
+  box-shadow: 0 10px 30px rgba(3, 34, 50, .24);
+  transform: translateY(-170%); opacity: 0;
+  transition: transform 640ms cubic-bezier(.22, 1, .36, 1), opacity 380ms ease;
+}
+.bpp .bpp-ha-phone .md-notif.sp-notif-on { transform: translateY(0); opacity: 1; }
+.bpp .bpp-ha-phone .md-notif * { box-sizing: border-box; }
+.bpp .bpp-ha-phone .md-notif-ic {
+  width: 30px; height: 30px; flex: none; border-radius: 9px; background: #fff;
+  border: 1px solid rgba(3, 34, 50, .10); display: flex; align-items: center; justify-content: center;
+}
+.bpp .bpp-ha-phone .md-notif-ic img { width: 17px; height: 17px; display: block; }
+.bpp .bpp-ha-phone .sp-notif-txt { flex: 1; }
+.bpp .bpp-ha-phone .md-notif-hd {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+  font-family: var(--font-ui); font-weight: 700; font-size: 12px; color: var(--sc-navy);
+}
+.bpp .bpp-ha-phone .md-notif-when { font-weight: 700; color: #45596A; }
+.bpp .bpp-ha-phone .md-notif-b {
+  display: block; margin-top: 2px; font-family: var(--font-display);
+  font-weight: 400; font-size: 13px; line-height: 1.35; color: var(--sc-navy);
+}
+@media (prefers-reduced-motion: reduce) {
+  .bpp .bpp-ha-phone .md-content, .bpp .bpp-ha-phone .md-dot, .bpp .bpp-ha-phone .md-dot-inner,
+  .bpp .bpp-ha-phone .lt-service-card, .bpp .bpp-ha-phone .lt-slot, .bpp .bpp-ha-phone .lt-input,
+  .bpp .bpp-ha-phone .lt-btn, .bpp .bpp-ha-phone .md-fade, .bpp .bpp-ha-phone .md-notif { transition: none !important; }
+  .bpp .bpp-ha-phone .md-check, .bpp .bpp-ha-phone .md-caret { animation: none !important; }
+}
+/* The homepage's coral checklist card, with dark navy copy (5.1:1) in place
+   of white (3.2:1). */
+.bpp-ha-card--coral .bpp-ha-h3, .bpp-ha-card--coral .bpp-ha-p { color: #032232; }
+.bpp-ha-art { position: relative; flex: 1; min-height: 0; margin: 0 -40px; }
+.bpp-ha-map { margin: 0 -24px 22px; }
+.bpp-ha-list { margin-bottom: 22px; }
+/* The proposal bento centres the checklist with a transform; keep the
+   centring and use the homepage's .88 scale. */
+.pv-root .bpp-ha .bpp-ha-list .wd-mf { transform: translate(-50%, -50%) scale(.88); }
+@media (max-width: 980px) {
+  .bpp-ha-row--2, .bpp-ha-row--3 { grid-template-columns: minmax(0, 1fr); }
+  .bpp-ha-card { padding: 32px 24px 0; }
+  .bpp-ha-h3 { font-size: 23px; }
+  .bpp-ha-art { margin: 0 -24px; }
+  .bpp-ha-card:not(.bpp-ha-card--tall) { height: 440px; }
+  /* The homepage at 390 shows the phone at .6, near the top of its well. */
+  .bpp .bpp-ha-phone .wd-msd { top: 212px; transform: translate(-50%, 0) scale(.62); }
+  /* The proposal bento centres the dashboard on phones; here it keeps the
+     homepage's place under the copy. */
+  .pv-root .bpp-ha .mv-card { top: 220px; transform: translateX(-50%) scale(.84); transform-origin: 50% 0; }
+}
+
+/* ── Why partner: three cards. On a wide screen they fill the row side by
+      side and the carousel controls step aside; phones keep the swipe. ── */
+@media screen and (min-width: 1100px) {
+  .spp.bpp .bpp-how3 .sw-srail { overflow: visible; max-width: var(--sw-wrap-max); margin-left: auto; margin-right: auto; box-sizing: border-box; cursor: default; }
+  .spp.bpp .bpp-how3 .sw-srail-track { width: auto; }
+  .spp.bpp .bpp-how3 .spp-how-card { flex: 1 1 0; min-width: 0; }
+  .spp.bpp .bpp-how3 .spp-how-h { min-height: 0; }
+  .spp.bpp .bpp-how3 .spp-how-card:last-child { margin-right: 0; }
+  .spp.bpp .bpp-how3 .spp-rail-nav { display: none; }
+}
+
+/* ── Proof: getshortcut.co's homepage DraftKings block (HomeProblemProof.vue),
+      values as the homepage sets them. ── */
+.spp.bpp .bpp-proof-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 80px; align-items: end; }
+.spp.bpp .bpp-ring-row { display: flex; align-items: center; gap: 22px; padding-bottom: 6px; }
+.spp.bpp .bpp-ring { position: relative; width: 96px; height: 96px; flex: none; }
+.spp.bpp .bpp-ring svg { display: block; transform: rotate(-90deg); }
+.spp.bpp .bpp-ring-arc { stroke-dashoffset: 35.9; }
+.spp.bpp .bpp-ring-n { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 24px; line-height: 1; font-weight: 800; letter-spacing: -.03em; color: #003756; }
+.spp.bpp .bpp-ring-t { margin: 0; max-width: 20ch; font-size: 17px; line-height: 1.35; font-weight: 600; color: #45596A; }
+.spp.bpp .bpp-ring-t span { font-size: 12.5px; font-weight: 500; }
+.spp.bpp .bpp-dk { margin-top: 56px; display: grid; grid-template-columns: 5fr 7fr; gap: 24px; align-items: stretch; }
+.spp.bpp .bpp-dk-photo { position: relative; border-radius: 28px; overflow: hidden; min-height: 520px; background: #0A4864 url('/ds-assets/gallery/draftkings-w2160.webp') center 30% / cover no-repeat; }
+.spp.bpp .bpp-dk-card { background: #003756; border-radius: 28px; padding: 44px 48px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; gap: 36px; }
+.spp.bpp .bpp-dk-top { display: flex; flex-direction: column; gap: 26px; }
+.spp.bpp .bpp-dk-logo { height: 40px; width: auto; align-self: flex-start; }
+.spp.bpp .bpp-dk-quote { margin: 0; font-size: 34px; line-height: 1.18; font-weight: 700; letter-spacing: -.03em; color: #fff; max-width: 20ch; text-wrap: pretty; }
+.spp.bpp .bpp-dk-who { display: flex; align-items: center; gap: 13px; }
+.spp.bpp .bpp-dk-av { width: 46px; height: 46px; flex: none; border-radius: 9999px; background: #9EFAFF url('/ds-assets/gallery/christian-w.webp') center / cover no-repeat; }
+.spp.bpp .bpp-dk-name { margin: 0; font-size: 15px; font-weight: 700; color: #fff; }
+.spp.bpp .bpp-dk-role { margin: 2px 0 0; font-size: 13px; font-weight: 500; color: rgba(255, 255, 255, .78); }
+.spp.bpp .bpp-dk-bottom { display: flex; flex-direction: column; gap: 28px; }
+.spp.bpp .bpp-dk-pills { display: flex; flex-wrap: wrap; gap: 9px; }
+.spp.bpp .bpp-dk-pill { display: inline-flex; align-items: center; gap: 9px; height: 40px; padding: 4px 16px 4px 4px; border-radius: 9999px; box-sizing: border-box; font-size: 14px; font-weight: 700; color: #003756; }
+.spp.bpp .bpp-dk-pill:nth-child(1) { background: #9EFAFF; }
+.spp.bpp .bpp-dk-pill:nth-child(2) { background: #FEDC64; }
+.spp.bpp .bpp-dk-pill:nth-child(3) { background: #F7BBFF; }
+.spp.bpp .bpp-dk-pill:nth-child(4) { background: #FFCBA6; }
+.spp.bpp .bpp-dk-pill-ic { display: block; width: 32px; height: 32px; flex: none; border-radius: 9999px; overflow: hidden; background: #fff; }
+.spp.bpp .bpp-dk-pill-ic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.spp.bpp .bpp-dk-figs { display: flex; gap: 44px; }
+.spp.bpp .bpp-dk-figs > div { display: flex; flex-direction: column; gap: 8px; }
+.spp.bpp .bpp-dk-fig { margin: 0; font-size: 44px; line-height: .95; font-weight: 800; letter-spacing: -.04em; color: #fff; white-space: nowrap; }
+.spp.bpp .bpp-dk-fig--aqua { color: #9EFAFF; }
+.spp.bpp .bpp-dk-figl { margin: 0; font-size: 13.5px; line-height: 1.3; font-weight: 600; color: rgba(255, 255, 255, .8); }
+
+@media screen and (max-width: 1023px) {
+  .spp.bpp .spp-conf-t { max-width: none; }
+  .spp.bpp .bpp-proof-head { grid-template-columns: 1fr; gap: 28px; }
+  .spp.bpp .bpp-dk { grid-template-columns: 1fr; margin-top: 36px; gap: 16px; }
+  .spp.bpp .bpp-dk-photo { min-height: 300px; }
+  .spp.bpp .bpp-dk-card { padding: 32px 26px; }
+  .spp.bpp .bpp-dk-quote { font-size: 26px; }
+  .spp.bpp .bpp-dk-figs { gap: 26px; }
+  .spp.bpp .bpp-dk-fig { font-size: 36px; }
+  /* The partner's logo pill fits beside ours on a phone. */
+  .spp.bpp .spp-foot-pill { padding: 0 12px; }
+  .spp.bpp .spp-foot-pill img { height: 20px; }
+}
+
+/* ── Next steps: how we work together. getshortcut.co/holiday's "How it
+      works" cards (HolidayDesktop.vue): a coloured card with a navy number,
+      a 300px white illustration panel, then the title and a sentence. ── */
+.spp.bpp .bpp-wt { margin: 64px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.spp.bpp .bpp-wt-card { border-radius: 28px; padding: 28px; display: flex; flex-direction: column; gap: 28px; }
+.spp.bpp .bpp-wt-n { width: 44px; height: 44px; flex: none; border-radius: 9999px; background: #003756; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 800; }
+.spp.bpp .bpp-wt-h { margin: 0; font-size: 24px; line-height: 1.15; font-weight: 700; letter-spacing: -.025em; color: #003756; }
+.spp.bpp .bpp-wt-p { margin: 10px 0 0; font-size: 16px; line-height: 1.5; font-weight: 600; color: #1E4A66; text-wrap: pretty; }
+.spp.bpp .bpp-wt-cta { margin-top: 48px; display: flex; justify-content: center; }
+
+.spp.bpp .bpp-wt-panel {
+  height: 300px; box-sizing: border-box; padding: 20px 22px; border-radius: 20px; background: #fff; overflow: hidden;
+  box-shadow: 0 1px 2px rgba(3, 34, 50, .05), 0 10px 30px rgba(3, 34, 50, .08);
+  display: flex; flex-direction: column; justify-content: center; gap: 10px; color: #003756;
+}
+.spp.bpp .bpp-wt-label { margin: 4px 0 0; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #45596A; }
+.spp.bpp .bpp-wt-inv-t { display: block; font-size: 15px; font-weight: 800; letter-spacing: -.015em; color: #003756; }
+
+/* 1 · the meeting, on the holiday page's calendar */
+.spp.bpp .bpp-wt-cal-top { display: flex; align-items: center; justify-content: space-between; }
+.spp.bpp .bpp-wt-cal-top .bpp-wt-label { margin: 0; }
+.spp.bpp .bpp-wt-cal { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; text-align: center; }
+.spp.bpp .bpp-wt-cal-h { font-size: 11px; font-weight: 800; color: #45596A; }
+.spp.bpp .bpp-wt-cal-d { height: 32px; border-radius: 10px; background: #F1F6F5; color: #003756; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; }
+.spp.bpp .bpp-wt-cal-d.is-pick { background: #FF5050; color: #032232; font-weight: 800; }
+.spp.bpp .bpp-wt-mark { width: 30px; height: 30px; flex: none; border-radius: 9999px; background: #F1F6F5; display: grid; place-items: center; }
+.spp.bpp .bpp-wt-mark img { width: 17px; height: 17px; display: block; }
+
+/* 2 · a client's year */
+.spp.bpp .bpp-wt-panel:has(.bpp-wt-yr-row) { gap: 0; }
+.spp.bpp .bpp-wt-yr-top { display: flex; align-items: center; justify-content: space-between; padding-bottom: 10px; }
+.spp.bpp .bpp-wt-chip { height: 24px; display: inline-flex; align-items: center; padding: 0 10px; border-radius: 9999px; background: #FEDC64; font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: #003756; }
+.spp.bpp .bpp-wt-yr-row { display: flex; align-items: flex-start; gap: 12px; padding: 8px 0; border-top: 1px solid rgba(0, 55, 86, .1); }
+.spp.bpp .bpp-wt-dot { width: 10px; height: 10px; flex: none; margin-top: 5px; border-radius: 9999px; }
+.spp.bpp .bpp-wt-yr-what { display: block; font-size: 14px; font-weight: 800; letter-spacing: -.01em; color: #003756; }
+.spp.bpp .bpp-wt-yr-when { display: block; margin-top: 2px; font-size: 12.5px; font-weight: 600; color: #45596A; }
+
+/* 3 · the intro email */
+.spp.bpp .bpp-wt-panel:has(.bpp-wt-mail-row) { gap: 8px; }
+.spp.bpp .bpp-wt-mail-row { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 700; color: #003756; padding-bottom: 7px; border-bottom: 1px solid rgba(0, 55, 86, .08); }
+.spp.bpp .bpp-wt-mail-k { width: 34px; flex: none; font-size: 12px; font-weight: 600; color: #45596A; }
+.spp.bpp .bpp-wt-mail-logo { height: 14px; width: auto; display: block; }
+.spp.bpp .bpp-wt-mail-subj { margin: 4px 0 0; font-size: 14px; font-weight: 800; letter-spacing: -.01em; color: #003756; }
+.spp.bpp .bpp-wt-bar { display: block; height: 8px; width: 100%; border-radius: 9999px; background: #EDF2F1; }
+.spp.bpp .bpp-wt-bar--short { width: 62%; }
+.spp.bpp .bpp-wt-reply { margin-top: 6px; display: flex; align-items: flex-start; gap: 10px; padding: 12px; border-radius: 14px; background: #F1F6F5; }
+.spp.bpp .bpp-wt-reply-hd { display: flex; align-items: baseline; gap: 8px; font-size: 12.5px; color: #45596A; }
+.spp.bpp .bpp-wt-reply-hd b { font-weight: 800; color: #003756; }
+.spp.bpp .bpp-wt-reply-b { display: block; margin-top: 3px; font-size: 13px; line-height: 1.4; font-weight: 600; color: #003756; }
+
+@media screen and (max-width: 980px) {
+  .spp.bpp .bpp-wt { margin-top: 40px; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .spp.bpp .bpp-wt-card { padding: 22px; gap: 22px; }
+  .spp.bpp .bpp-wt-h { font-size: 22px; }
+  .spp.bpp .bpp-wt-cta { margin-top: 36px; }
+}

@@ -100,47 +100,6 @@
 .sp .sd-rc-count { height: 28px; display: inline-flex; align-items: center; padding: 0 12px; border-radius: 9999px; color: #003756; font-size: 13.5px; font-weight: 800; white-space: nowrap; }
 .sp .sd-rc-note { font-size: 13.5px; font-weight: 600; color: #45596A; white-space: nowrap; }
 
-/* ── Sponsorship options ── */
-.sp .sd-opts { margin: 56px 0 0; padding: 0; list-style: none; display: grid; gap: 24px; }
-.sp .sd-opts--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.sp .sd-opts--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 900px; margin-inline: auto; }
-.sp .sd-opts--1 { grid-template-columns: minmax(0, 1fr); max-width: 480px; margin-inline: auto; }
-.sp .sd-opts .sp-ben { min-height: 0; }
-.sp .sd-opts .sp-ben-h { text-wrap: balance; }
-/* Every chip is a light fill, so its text is navy (Sterling's dark card sets white). */
-/* The chip never breaks inside. When the cards are too narrow for the chip
-   and "1 available" side by side (the widest pair is 236px), every card
-   stacks them together, with the same height, so the headings stay level. */
-.sp .sd-opts .sp-ben { container-type: inline-size; }
-.sp .sd-opts .sp-ben .sp-ben-chip { color: #003756; white-space: nowrap; }
-.sp .sd-opt-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
-@container (max-width: 239px) {
-  .sp .sd-opt-top { flex-direction: column; align-items: flex-start; justify-content: flex-start; min-height: 58px; }
-}
-.sp .sd-opt-avail { font-size: 13px; font-weight: 700; color: #45596A; white-space: nowrap; }
-.sp .sp-ben--dark .sd-opt-avail { color: rgba(255, 255, 255, .86); }
-/* Under the heading: the organizer's price, a labeled sample (staff
-   preview only), or "Price set by <organizer>". */
-.sp .sd-opt-price { margin: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
-.sp .sd-opt-price-v { font-size: 30px; line-height: 1; font-weight: 800; letter-spacing: -.02em; color: #003756; font-variant-numeric: tabular-nums; }
-.sp .sp-ben--dark .sd-opt-price-v { color: #9EFAFF; }
-.sp .sd-opt-sample { font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #45596A; border: 1.5px solid #45596A; border-radius: 9999px; padding: 4px 9px; white-space: nowrap; }
-.sp .sp-ben--dark .sd-opt-sample { color: #fff; border-color: rgba(255, 255, 255, .7); }
-.sp .sd-opt-price-tbd { margin: 0; font-size: 16px; font-weight: 700; color: #003756; }
-.sp .sp-ben--dark .sd-opt-price-tbd { color: #9EFAFF; }
-.sp .sd-sample-note { margin: 14px 0 0; font-size: 15px; font-weight: 600; color: #45596A; }
-.sp .sd-opt-body { margin: 0; font-size: 16.5px; line-height: 1.5; color: #2A5468; text-wrap: pretty; }
-.sp .sp-ben--dark .sd-opt-body { color: rgba(255, 255, 255, .86); }
-/* "Included": a hairline, a small label, then the lines. */
-.sp .sd-opt-inc { margin-top: 6px; padding-top: 18px; border-top: 1px solid #E2E9E8; display: flex; flex-direction: column; gap: 12px; }
-.sp .sp-ben--dark .sd-opt-inc { border-top-color: rgba(255, 255, 255, .15); }
-.sp .sd-opt-inc-k { margin: 0; font-size: 12px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; color: #45596A; }
-.sp .sp-ben--dark .sd-opt-inc-k { color: rgba(255, 255, 255, .72); }
-.sp .sd-opt-lines { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; }
-.sp .sd-opt-lines li { display: flex; align-items: flex-start; gap: 10px; font-size: 16px; line-height: 1.45; color: #2A5468; }
-.sp .sp-ben--dark .sd-opt-lines li { color: rgba(255, 255, 255, .86); }
-.sp .sd-opt-lines svg { flex: none; margin-top: 3px; }
-
 /* ── Next step ── */
 .sp .sd-cta-row { margin-top: 10px; display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; }
 .sp .sd-cta-ghost { background: transparent; color: #003756; box-shadow: inset 0 0 0 2px rgba(0, 55, 86, .28); }
@@ -156,45 +115,8 @@
 }
 .sd-preview-in { max-width: 1720px; margin: 0 auto; padding: 10px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
 
-/* ── Gallery: the website's "In the room" strip (HomeReels.vue, .gl-* in
-   web-home.css): a full-bleed marquee of photo cards, each with a white
-   label card. The track holds three passes (one pass is about 2,300px,
-   close to a wide monitor's width) and slides one third. Cards
-   space with margin, not gap, so a third is exactly one pass and the loop
-   never jumps. It pauses on hover, and without motion it is a plain
-   scroller. ── */
-@keyframes sd-gal-scroll { to { transform: translate3d(-33.3333%, 0, 0) } }
-.sp .sd-gal {
-  margin-top: 56px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
-}
-.sp .sd-gal::-webkit-scrollbar { display: none; }
-.sp .sd-gal-track { display: flex; width: max-content; animation: sd-gal-scroll 52s linear infinite; will-change: transform; }
-.sp .sd-gal:hover .sd-gal-track { animation-play-state: paused; }
-@media (prefers-reduced-motion: reduce) { .sp .sd-gal-track { animation: none !important; } }
-.sp .sd-gal-ev { position: relative; flex: none; margin: 0 20px 0 0; width: 262px; height: 392px; border-radius: 24px; overflow: hidden; background: #0A4864; }
-.sp .sd-gal-ev--wide { width: 588px; }
-.sp .sd-gal-ph {
-  position: absolute; inset: 0; display: block; background-size: cover; background-position: center; background-repeat: no-repeat;
-  transition: transform .7s cubic-bezier(.22, .9, .28, 1);
-}
-.sp .sd-gal-ev:hover .sd-gal-ph { transform: scale(1.05); }
-.sp .sd-gal-lab {
-  position: absolute; left: 14px; bottom: 14px; width: 234px; max-width: calc(100% - 28px); box-sizing: border-box;
-  padding: 14px 16px 15px; border-radius: 20px; background: rgba(255, 255, 255, .96);
-  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 8px 24px rgba(3, 34, 50, .16);
-}
-.sp .sd-gal-k { display: block; font-size: 10.5px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; color: #45596A; }
-.sp .sd-gal-v { display: block; margin-top: 5px; font-size: 16px; line-height: 1.15; font-weight: 800; letter-spacing: -.02em; color: #003756; }
-
 /* ── Phones and small tablets (screen only, so print keeps desktop) ── */
 @media screen and (max-width: 1023px) {
-  .sp .sd-gal { margin-top: 40px; }
-  .sp .sd-gal-ev { width: 220px; height: 330px; margin-right: 14px; border-radius: 20px; }
-  .sp .sd-gal-ev--wide { width: 300px; }
-  .sp .sd-gal-lab { left: 10px; bottom: 10px; width: 200px; max-width: calc(100% - 20px); padding: 11px 13px 12px; border-radius: 16px; }
-  .sp .sd-gal-v { font-size: 14.5px; }
   .sp .sd-hero { padding: 120px 0 96px; }
   .sp .sd-hero .sp-hero-lead { font-size: 17px; margin-top: 20px; }
   .sp .sd-conf { padding: 22px; }
@@ -205,8 +127,6 @@
   .sp .sd-aud-list li { height: auto; min-height: 38px; padding: 8px 14px; font-size: 14.5px; }
   .sp .sd-get .sp-how-card { min-height: 0; }
   .sp .sd-stations .sc-rc-bq { font-size: 19px; }
-  .sp .sd-opts { grid-template-columns: 1fr !important; gap: 16px; margin-top: 40px; max-width: none; }
-  .sp .sd-opts .sp-ben { padding: 28px 24px 30px; }
   .sp .sd-hide-phone { display: none; }
   .sd-preview-in { padding: 8px 16px; font-size: 12.5px; }
 }
@@ -251,11 +171,6 @@
 .sp-static .hpm .gg-dot1 { background: #fff; }
 .sp-static .hb-logos { -webkit-mask-image: none; mask-image: none; }
 .sp-static .pl-track { animation: none !important; width: auto; flex-wrap: wrap; justify-content: center; gap: 28px 48px; }
-
-/* The gallery as a still three by two grid, one copy of each photo. */
-.sp-static .sd-gal { overflow: visible; -webkit-mask-image: none; mask-image: none; padding: 0 var(--sw-gutter); }
-.sp-static .sd-gal-track { animation: none !important; width: auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
-.sp-static .sd-gal-ev, .sp-static .sd-gal-ev--wide { width: auto; height: 300px; margin: 0; }
 
 /* The rail as a grid, unflipped, without its arrows. */
 .sp-static .sw-srail { overflow: visible; }
