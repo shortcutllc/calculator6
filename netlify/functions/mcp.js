@@ -40,6 +40,9 @@ const EXPOSED = new Set([
   // The rest of the /ops Staffing page (lib/staffing-tools.js, 2026-11-27).
   'get_staffing_board', 'list_pending_proposals', 'set_likely_to_close', 'set_staffing_note',
   'text_pros', 'get_pro_replies', 'set_pro_reply_outcome', 'save_pro_group', 'set_pro_group_members',
+  // New event requests from the website (lib/event-requests.js), read-only. Full
+  // contact details on the connector too (Will, 2026-12-08).
+  'list_event_requests', 'get_event_request',
 ]);
 
 /* Invoicing emails a real Stripe invoice to a client, so it is for the
@@ -62,7 +65,7 @@ const CONFIRM_PROPERTY = {
    same text is also a tool the model can call. */
 const GUIDE_TOOL = {
   name: 'get_guide',
-  description: 'Call this FIRST, before creating or editing anything: the rules, service menu, pricing, edit operations and URL rules for proposals, landing pages, sponsor pages, QR signs, sign-up links and staffing, and how to write the words a client reads.',
+  description: 'Call this FIRST, before creating or editing anything: the rules, service menu, pricing, edit operations and URL rules for proposals, landing pages, sponsor pages, QR signs, sign-up links, staffing and new event requests, and how to write the words a client reads.',
   inputSchema: { type: 'object', properties: {} },
 };
 
@@ -88,7 +91,7 @@ function guide(email) {
   return [
     `You are connected to Shortcut's proposals site (proposals.getshortcut.co) as ${email}. Everything you create is saved under their name and is live at the URL the tool returns.`,
     '',
-    'You have the proposal, holiday package, landing page, sponsor page, QR sign, pricing, client lookup and logo tools, and the sign-up link and staffing tools (create_signup_link, find_signup_links, get_event_staffing, find_pros, list_pro_groups, add_pro_to_event, and the Staffing page\'s board, likely-to-close flag, notes, Pro texts, replies and Pro groups: get_staffing_board, list_pending_proposals, set_likely_to_close, set_staffing_note, text_pros, get_pro_replies, set_pro_reply_outcome, save_pro_group, set_pro_group_members), which act on the live coordinator: real events, real Pros, real texts. Every proposal result carries demoSignupUrl, the demo booking page the client sees; share it when asked for the demo or test sign-up link.'
+    'You have the proposal, holiday package, landing page, sponsor page, QR sign, pricing, client lookup and logo tools, and the sign-up link and staffing tools (create_signup_link, find_signup_links, get_event_staffing, find_pros, list_pro_groups, add_pro_to_event, and the Staffing page\'s board, likely-to-close flag, notes, Pro texts, replies and Pro groups: get_staffing_board, list_pending_proposals, set_likely_to_close, set_staffing_note, text_pros, get_pro_replies, set_pro_reply_outcome, save_pro_group, set_pro_group_members), which act on the live coordinator: real events, real Pros, real texts. You can read new event requests from the website\'s quote form with list_event_requests and get_event_request (read-only; see "New Event Requests" below). Every proposal result carries demoSignupUrl, the demo booking page the client sees; share it when asked for the demo or test sign-up link.'
       + (invoices
         ? ' You also have the invoice tools (create_invoice, search_invoices, get_invoice). create_invoice emails a real Stripe invoice to the client: always call it with preview: true first, show the user who it goes to, each line, the total and the due date, and send it (confirmedByUser: true) only after they say to. When the user wants the link for their own email rather than Stripe emailing the client, pass emailToClient: false (on the preview too) and give them invoiceUrl. The lead and email drafting tools are only in Slack (Pro).'
         : ' The lead, email drafting and invoice tools are only in Slack (Pro).')
