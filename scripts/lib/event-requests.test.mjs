@@ -122,6 +122,7 @@ globalThis.fetch = async (input, init = {}) => {
   if (url.startsWith(SITE)) {
     siteCalls.push(url);
     if (siteMode === 'down') return json({ error: 'boom' }, 500);
+    if (siteMode === 'missing') return new Response('<html>Page not found</html>', { status: 404, headers: { 'Content-Type': 'text/html' } });
     if ((init.headers || {}).Authorization !== `Bearer ${SITE_KEY}`) return json({ error: 'Unauthorized' }, 401);
     const sp = new URL(url).searchParams;
     if (sp.get('key')) {
@@ -232,6 +233,12 @@ process.env.WEBSITE_LEADS_KEY = SITE_KEY;
 siteMode = 'down';
 res = await listEventRequests({}, supabase);
 eq(res.sources.websiteBackup, 'NOT checked: the website answered 500 (boom)', 'website down: said so');
+siteMode = 'missing';
+res = await listEventRequests({}, supabase);
+eq(res.sources.websiteBackup, 'NOT checked: the website answered 404', 'endpoint not deployed yet: NOT checked, not "no leads"');
+eq(res.requests[0].inWebsiteBackup, null, 'endpoint not deployed yet: backup state unknown');
+res = await getEventRequest({ requestId: 'AAAAAAAAA2' }, supabase);
+eq(res.request.inWebsiteBackup, null, 'get, endpoint not deployed yet: not "no copy"');
 siteMode = 'ok';
 
 // --- get_event_request ---

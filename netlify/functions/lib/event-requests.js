@@ -238,7 +238,9 @@ async function websiteLeads(query) {
       signal: AbortSignal.timeout(WEBSITE_TIMEOUT_MS),
     });
     const body = await res.json().catch(() => ({}));
-    if (res.status === 404) return { leads: [] };
+    // Only the endpoint's own "No such lead" means none. A plain 404 is the site
+    // without /api/leads (not deployed yet): the backup was NOT read.
+    if (res.status === 404 && body.error === 'No such lead') return { leads: [] };
     if (!res.ok) return { error: `the website answered ${res.status}${body.error ? ` (${body.error})` : ''}` };
     if (body.lead) return { leads: [body.lead] };
     return { leads: Array.isArray(body.leads) ? body.leads : [] };
