@@ -132,7 +132,8 @@ globalThis.fetch = async (input, init = {}) => {
     const since = sp.get('since');
     const until = sp.get('until');
     const found = leads.filter((l) => l.key >= since && (!until || l.key < until)).sort((a, b) => (a.key < b.key ? 1 : -1));
-    return json({ since, total: found.length, leads: found.slice(0, Number(sp.get('limit') || 50)) });
+    // 'truncated': the window holds more leads than one answer carries.
+    return json({ since, total: found.length + (siteMode === 'truncated' ? 500 : 0), leads: found.slice(0, Number(sp.get('limit') || 50)) });
   }
   throw new Error(`Unexpected request in test: ${init.method || 'GET'} ${url}`);
 };
@@ -202,6 +203,7 @@ eq(cara.proposals.map((p) => [p.proposalId, p.matchedBy, p.url]), [['prop-2', 'c
 ok(/never reached the backend/.test(res.next), 'list: next says a request never reached the backend');
 
 eq(res.requests.find((r) => r.name === 'Joe').junkReasons, ['personal email and no company (usually an individual or a home-service client)'], 'Joe: likely junk, with the reason');
+eq([res.requests.find((r) => r.name === 'Joe').savedInBackend, res.requests.find((r) => r.name === 'Joe').inWebsiteBackup], [true, false], 'Joe: backup read and he is not in it (false, not unknown)');
 eq(res.requests.find((r) => r.name === 'Spam').junkReasons, ['a link in the company or note'], 'Spam: a link');
 eq(res.requests.find((r) => r.name === 'Tess').junkReasons, ['sent from deploy-preview-12--getshortcut.netlify.app, not the live site'], 'Tess: a preview-site test');
 eq(res.requests.find((r) => r.name === 'Tess').savedInBackend, null, 'Tess: no backend row in the list is unknown, not false');
@@ -233,6 +235,10 @@ process.env.WEBSITE_LEADS_KEY = SITE_KEY;
 siteMode = 'down';
 res = await listEventRequests({}, supabase);
 eq(res.sources.websiteBackup, 'NOT checked: the website answered 500 (boom)', 'website down: said so');
+siteMode = 'truncated';
+res = await listEventRequests({}, supabase);
+eq(res.requests.find((r) => r.name === 'Ana Ruiz').inWebsiteBackup, true, 'truncated: a matched copy still matches');
+eq(res.requests.find((r) => r.name === 'Joe').inWebsiteBackup, null, 'truncated: older than the oldest copy fetched stays unknown');
 siteMode = 'missing';
 res = await listEventRequests({}, supabase);
 eq(res.sources.websiteBackup, 'NOT checked: the website answered 404', 'endpoint not deployed yet: NOT checked, not "no leads"');

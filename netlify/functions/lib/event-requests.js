@@ -243,7 +243,8 @@ async function websiteLeads(query) {
     if (res.status === 404 && body.error === 'No such lead') return { leads: [] };
     if (!res.ok) return { error: `the website answered ${res.status}${body.error ? ` (${body.error})` : ''}` };
     if (body.lead) return { leads: [body.lead] };
-    return { leads: Array.isArray(body.leads) ? body.leads : [] };
+    const leads = Array.isArray(body.leads) ? body.leads : [];
+    return { leads, truncated: Number(body.total) > leads.length };
   } catch (err) {
     return { error: `could not reach the website (${err.name === 'TimeoutError' ? 'timed out' : err.message || err})` };
   }
@@ -350,6 +351,17 @@ export async function listEventRequests(params = {}, supabase) {
   });
 
   const all = merge(parseReqs, leads);
+  // The backup was read, so a backend row with no copy there is "not in the backup"
+  // (false), not "unknown". Only where the copies reach back that far: past the
+  // oldest one fetched (a window with more than 200) it stays unknown.
+  if (!site.error) {
+    const oldest = site.truncated && leads.length
+      ? Math.min(...leads.map((l) => Date.parse(l.receivedAt))) - MATCH_WINDOW_MS
+      : -Infinity;
+    for (const r of all) {
+      if (r.inWebsiteBackup === null && Date.parse(r.receivedAt) >= oldest) r.inWebsiteBackup = false;
+    }
+  }
   const counts = repeatCounts(all);
   for (const r of all) {
     r.junkReasons = junkReasons(r, counts);
