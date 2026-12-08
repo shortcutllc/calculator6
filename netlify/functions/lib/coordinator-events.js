@@ -187,15 +187,45 @@ const EVENT_KEYS = [
 
 const parseDate = (d) => ({ __type: 'Date', iso: new Date(d).toISOString() });
 
-/** A live event with this code that starts at this exact moment: the one an earlier
- *  call already made (an AI retry, or a call cut off by the function's time limit). */
-export async function findSameEvent(code, startIso) {
+// Address text for comparing: case, punctuation and spacing don't make a new place.
+const placeText = (v) => String(v || '').toLowerCase().replace(/[.,#]/g, ' ').replace(/\s+/g, ' ').trim();
+const zip5 = (v) => String(v || '').replace(/\D/g, '').slice(0, 5);
+
+/**
+ * Whether an existing event is at the place a new one would be. One series often
+ * runs several events at the same moment: a firm's branches all starting at 10
+ * (Wintrust, Dec 2026: six branches, one link), or two rooms in one building. So a
+ * different street or zip (the backend's own rule, SCCloudCode util.ts
+ * compareAddress_StreetZip), a different unit, or a different NAMED room is a
+ * different event. `place.room` is only a room the caller named (the room argument,
+ * or the survey's space), never the location label a blank room falls back to: a
+ * retry that leaves the room out must still find its event. A side that is blank
+ * compares as a match, so a retry is never mistaken for a new event because a field
+ * was left out; a duplicate event is the worse mistake.
+ */
+export function samePlace(event, place) {
+  if (!event || !place) return true;
+  const have = event.address || {};
+  const want = place.address || {};
+  const differs = (a, b) => !!a && !!b && a !== b;
+  if (differs(placeText(have.street), placeText(want.street))) return false;
+  if (differs(zip5(have.zip), zip5(want.zip))) return false;
+  if (differs(placeText(have.unit), placeText(want.unit))) return false;
+  if (differs(placeText(event.locationDescription), placeText(place.room))) return false;
+  return true;
+}
+
+/** A live event with this code that starts at this exact moment AT THIS PLACE: the
+ *  one an earlier call already made (an AI retry, or a call cut off by the function's
+ *  time limit). `place` is { address, room } (see samePlace); without it any event
+ *  at that moment matches, as before. */
+export async function findSameEvent(code, startIso, place) {
   const rows = await queryParse('Event', {
     where: { mobileEventCode: code, startTime: parseDate(startIso), cancelled: { $ne: true } },
     keys: EVENT_KEYS,
-    limit: 5,
+    limit: 50,
   });
-  return rows[0] || null;
+  return rows.find((row) => samePlace(row, place)) || null;
 }
 
 /** What the code is already used for: its past events under another name (addEvent

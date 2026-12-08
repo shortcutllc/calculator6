@@ -421,8 +421,15 @@ export async function createSignupLink(params, supabase, userId, ctx = {}) {
     instants = { start: start.toISOString(), end: end.toISOString() };
   }
 
-  // The same event already made (a retry, or a call cut off by the time limit).
-  const same = instants ? await findSameEvent(form.eventCode, instants.start) : null;
+  // The same event already made (a retry, or a call cut off by the time limit): same
+  // code, same start AND same place, since a series's branches can all start at once.
+  // Only a room someone named counts, not the location label a blank one falls back to.
+  const same = instants
+    ? await findSameEvent(form.eventCode, instants.start, {
+        address: form.address,
+        room: (form.locationDescription || '').trim(),
+      })
+    : null;
 
   if (!same && !issues.length) {
     const usage = await codeUsage(form.eventCode, form.name);
