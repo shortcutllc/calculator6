@@ -202,6 +202,11 @@ const zip5 = (v) => String(v || '').replace(/\D/g, '').slice(0, 5);
  * retry that leaves the room out must still find its event. A side that is blank
  * compares as a match, so a retry is never mistaken for a new event because a field
  * was left out; a duplicate event is the worse mistake.
+ *
+ * `place.serviceIds` (coordinator service ids) tells apart two events a proposal makes
+ * at one place and moment: its color analysis runs beside the day's other services
+ * as its own event (coordinator-event-form.js eventGroups). Services with nothing in
+ * common are different events; a side with no services matches, as above.
  */
 export function samePlace(event, place) {
   if (!event || !place) return true;
@@ -212,7 +217,18 @@ export function samePlace(event, place) {
   if (differs(zip5(have.zip), zip5(want.zip))) return false;
   if (differs(placeText(have.unit), placeText(want.unit))) return false;
   if (differs(placeText(event.locationDescription), placeText(place.room))) return false;
+  const offered = (event.serviceOfferings || []).map((o) => o && o.id);
+  if (!servicesOverlap(offered, place.serviceIds)) return false;
   return true;
+}
+
+/** Whether two lists of coordinator service ids can be the same event: they share a
+ *  service, or either list is empty (an older record, or a caller that left them out). */
+export function servicesOverlap(a, b) {
+  const left = (a || []).filter(Boolean);
+  const right = (b || []).filter(Boolean);
+  if (!left.length || !right.length) return true;
+  return left.some((id) => right.includes(id));
 }
 
 /** A live event with this code that starts at this exact moment AT THIS PLACE: the
@@ -362,7 +378,8 @@ export function eventCard(event) {
  * Adds events to proposals.coordinator_events (the Staffing tab and Create Event read
  * it). It used to be overwritten on every create, which forgot the events made before.
  * An entry for the same event replaces the old one; a failed attempt at the same
- * location and date is replaced by a success.
+ * location and date (and services, when both entries name them: a split-off color
+ * analysis event shares its location and date) is replaced by a success.
  */
 export async function recordOnProposal(supabase, proposalId, entries) {
   if (!proposalId || !entries.length) return;
@@ -379,7 +396,8 @@ export async function recordOnProposal(supabase, proposalId, entries) {
   for (const e of entries) {
     list = list.filter((old) => {
       if (e.coordinatorEventId && old.coordinatorEventId === e.coordinatorEventId) return false;
-      if (e.status === 'created' && old.status === 'error' && old.location === e.location && old.date === e.date) return false;
+      if (e.status === 'created' && old.status === 'error' && old.location === e.location && old.date === e.date &&
+          servicesOverlap(old.services, e.services)) return false;
       return true;
     });
     list.push(e);

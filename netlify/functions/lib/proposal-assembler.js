@@ -9,6 +9,7 @@
 
 import {
   SERVICE_DEFAULTS,
+  COLOR_ANALYSIS_MIN_HOURS,
   HEADSHOT_TIERS,
   MINDFULNESS_TYPES,
   isMindfulnessService,
@@ -25,6 +26,17 @@ import { appointmentOptions, applySelectedSetup, startingChoice } from './appoin
  *  editor's handleNailsTypeChange uses the same numbers). Express manicures
  *  are the coordinator's Express Manicure (mani_05). */
 export const NAILS_TYPES = ['nails', 'nails-hand-massage', 'express-manicure'];
+
+/** Refuses a color analysis service booked for less than its minimum hours
+ *  (COLOR_ANALYSIS_MIN_HOURS, pricing-engine.js). `where` names
+ *  the operation for the message ("add_service", "Event at index 0"). */
+export function checkServiceMinimum(service, where) {
+  if (!service || service.serviceType !== 'color-analysis') return;
+  const hours = Number(service.totalHours);
+  if (Number.isFinite(hours) && hours < COLOR_ANALYSIS_MIN_HOURS) {
+    throw new Error(`${where}: color analysis has a ${COLOR_ANALYSIS_MIN_HOURS} hour minimum per analyst. Got ${hours} hours. Use totalHours of ${COLOR_ANALYSIS_MIN_HOURS} or more.`);
+  }
+}
 export const NAILS_APP_TIME = { nails: 30, 'nails-hand-massage': 35, 'express-manicure': 20 };
 
 /**
@@ -362,6 +374,7 @@ function assembleProposal(input) {
     if (!SERVICE_DEFAULTS[event.serviceType]) {
       throw new Error(`Event at index ${index} has invalid serviceType: "${event.serviceType}". Valid types: ${Object.keys(SERVICE_DEFAULTS).join(', ')}`);
     }
+    checkServiceMinimum({ serviceType: event.serviceType, totalHours: event.totalHours }, `Event at index ${index}`);
   });
 
   // Build the proposal data

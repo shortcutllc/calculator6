@@ -89,6 +89,10 @@ async function handleCreateEvents(req, user, supabase) {
     return errorResponse(404, 'Proposal not found', 'PROPOSAL_NOT_FOUND');
   }
 
+  // Each event's coordinator service ids go on its record: a proposal's color
+  // analysis is its own event at the same location and date as the rest.
+  const formServiceIds = (form) => (form.services || []).map((s) => s.coordinatorServiceId).filter(Boolean);
+
   // Transform each admin-reviewed form to coordinator format
   const createdEvents = [];
   for (const eventForm of eventForms) {
@@ -104,6 +108,7 @@ async function handleCreateEvents(req, user, supabase) {
         date: eventForm.eventDate,
         location: eventForm.locationName,
         eventName: eventForm.name,
+        services: formServiceIds(eventForm),
         status: 'created',
         coordinatorEventId: eventId,
         signupUrl: eventLinks(eventId, eventForm.eventCode).signupUrl,
@@ -115,6 +120,7 @@ async function handleCreateEvents(req, user, supabase) {
         date: eventForm.eventDate,
         location: eventForm.locationName,
         eventName: eventForm.name,
+        services: formServiceIds(eventForm),
         status: 'error',
         coordinatorEventId: null,
         error: parseErr.message || 'Failed to create event on coordinator',
@@ -132,6 +138,7 @@ async function handleCreateEvents(req, user, supabase) {
     date: e.date,
     location: e.location,
     eventName: e.eventName,
+    services: e.services,
     status: e.status,
     coordinatorEventId: e.coordinatorEventId,
     signupUrl: e.signupUrl || null,

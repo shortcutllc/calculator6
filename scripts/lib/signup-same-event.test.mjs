@@ -116,6 +116,14 @@ eq(samePlace(naperville, at('555 Fort Hill Dr', '60540', { room: '' })), true, '
 eq(samePlace({ ...naperville, address: { ...naperville.address, unit: 'Floor 3' } }, at('555 Fort Hill Dr', '60540', { unit: 'Floor 12' })), false, 'another floor');
 eq(samePlace({ ...naperville, address: undefined }, at('555 Fort Hill Dr', '60540', { room: 'Naperville' })), true, 'an event with no address compares by room');
 eq(samePlace(naperville, undefined), true, 'no place given: any event at that moment, as before');
+// Dec 2026: a proposal's color analysis is its own event at the same place and moment
+// as the rest of the day, so different services are a different event.
+const withServices = (ids) => ({ ...at('555 Fort Hill Dr', '60540', { room: 'Naperville' }), serviceIds: ids });
+eq(samePlace(naperville, withServices(['Color_Analysis'])), false, 'same place and moment, other services: a different event');
+eq(samePlace(naperville, withServices(['m_03'])), true, 'same place, same service: the same event');
+eq(samePlace(naperville, withServices(['m_03', 'mani_01'])), true, 'sharing a service: the same event');
+eq(samePlace(naperville, withServices([])), true, 'no services given: compares as before');
+eq(samePlace({ ...naperville, serviceOfferings: undefined }, withServices(['Color_Analysis'])), true, 'an event without services compares as before');
 
 // --- create_signup_link, the Dec 8 calls ------------------------------------------
 

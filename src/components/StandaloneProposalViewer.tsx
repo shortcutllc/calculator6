@@ -167,6 +167,10 @@ const getServiceImagePath = (serviceType: string): string => {
       return '/Hair Slider.png';
     case 'beard-trim':
       return '/Beard Trim Slider.png';
+    // A stand-in card (Dec 2026): the color fan from BCG Boston's event on aqua. Swap
+    // public/Color Analysis Slider.png for a real photo when there is one.
+    case 'color-analysis':
+      return '/Color Analysis Slider.png';
     case 'nails':
       return '/Nails Slider.png';
     case 'makeup':
@@ -262,6 +266,8 @@ const getServiceDescription = (service: any): string => {
       return "Our office hair services menu offers precision cuts, professional styling, and grooming essentials, designed to keep employees looking sharp and feeling confident right at the workplace.";
     case 'beard-trim':
       return "Shape and even your beard and mustache.";
+    case 'color-analysis':
+      return "A professional color analyst meets each person one on one and finds the colors that suit them best, along with the metals that flatter them. Everyone leaves with a season postcard and a digital palette to use the next time they shop.";
     case 'headshot':
     case 'headshots':
       return "Our in-office headshot experience creates a consistent, professional appearance across your team. Elevate the experience with optional hair and makeup touch-ups so employees feel confident and camera-ready.";

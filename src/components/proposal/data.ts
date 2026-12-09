@@ -22,6 +22,7 @@ export const SERVICE_DISPLAY: Record<string, string> = {
   nails: 'Nails',
   hair: 'Hair',
   'beard-trim': 'Beard Trim',
+  'color-analysis': 'Color Analysis',
   'hair-makeup': 'Hair + Makeup',
   'headshot-hair-makeup': 'Hair + Makeup for Headshots',
   makeup: 'Makeup',
@@ -52,6 +53,9 @@ export const SERVICE_DESC: Record<string, string> = {
     'Our office hair services menu offers precision cuts, professional styling, and grooming essentials, designed to keep employees looking sharp and feeling confident right at the workplace.',
   // The Coordinator's own Beard Trim description (EventService e_07).
   'beard-trim': 'Shape and even your beard and mustache.',
+  // Draft copy for Will's OK (2026-12-09).
+  'color-analysis':
+    "Spring or Winter? In ten minutes with a professional color analyst, each person finds the shades that make their face light up and the metals that suit them best. They leave with a season postcard and a digital palette, ready for their next shopping trip.",
   'hair-makeup':
     'Enjoy a personalized makeup look, from natural to glamorous, paired with a quick hair touch-up using hot tools for a polished finish. Perfect for any occasion.',
   'headshot-hair-makeup':
@@ -132,6 +136,7 @@ export const SERVICE_CHIP_COLORS: Record<string, { bg: string; color: string }> 
   'mindfulness-pro-reactivity': { bg: 'rgba(247,187,255,.35)', color: '#6B2D80' },
   facial: { bg: 'rgba(255,176,136,.30)', color: '#9F4517' },
   facials: { bg: 'rgba(255,176,136,.30)', color: '#9F4517' },
+  'color-analysis': { bg: 'rgba(255,176,136,.30)', color: '#9F4517' },
   nails: { bg: 'rgba(254,220,100,.40)', color: '#7A5400' },
   hair: { bg: 'rgba(201,232,255,.50)', color: '#1A4F7A' },
   'beard-trim': { bg: 'rgba(201,232,255,.50)', color: '#1A4F7A' },
@@ -168,6 +173,7 @@ export const SERVICE_GRAPHIC: Record<
   'mindfulness-pro-reactivity': { bg: 'linear-gradient(135deg,#F7BBFF,#9F5BB2)', glyph: 'Sparkles', accent: '#fff' },
   facial: { bg: 'linear-gradient(135deg,#FFE4D6,#FFB088)', glyph: 'Sparkles', accent: '#7A2E0F' },
   facials: { bg: 'linear-gradient(135deg,#FFE4D6,#FFB088)', glyph: 'Sparkles', accent: '#7A2E0F' },
+  'color-analysis': { bg: 'linear-gradient(135deg,#FFE4D6,#FFB088)', glyph: 'Sparkles', accent: '#7A2E0F' },
   nails: { bg: 'linear-gradient(135deg,#FEDC64,#EFA31E)', glyph: 'Sparkles', accent: '#5A3700' },
   hair: { bg: 'linear-gradient(135deg,#C9E8FF,#5A91C2)', glyph: 'Sparkles', accent: '#fff' },
   'beard-trim': { bg: 'linear-gradient(135deg,#C9E8FF,#5A91C2)', glyph: 'Sparkles', accent: '#fff' },
@@ -205,6 +211,9 @@ export const SERVICE_IMAGE_PATH: Record<string, string> = {
   hair: '/Hair Slider.png',
   // The Coordinator's Beard Trim photo, cut out onto the Hair card's yellow.
   'beard-trim': '/Beard Trim Slider.png',
+  // A stand-in card (Dec 2026): the color fan from BCG Boston's event on aqua. Swap
+  // public/Color Analysis Slider.png for a real photo when there is one.
+  'color-analysis': '/Color Analysis Slider.png',
   nails: '/Nails Slider.png',
   mindfulness: '/Mindfulness Slider.png',
   'mindfulness-soles': '/Mindfulness Slider.png',

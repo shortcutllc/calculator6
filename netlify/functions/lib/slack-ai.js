@@ -107,6 +107,7 @@ When a user mentions a client:
 | nails (hand massage) | 35 min | 6 hrs | 2 | $150/hr | $50/hr | $25 |
 | hair | 30 min | 6 hrs | 2 | $150/hr | $50/hr | $25 |
 | beard-trim | 15 min | 6 hrs | 2 | $150/hr | $50/hr | $25 |
+| color-analysis | 10 min | 4 hrs | 1 | $500/hr | $250/hr | $25 |
 | makeup | 30 min | 4 hrs | 2 | $150/hr | $50/hr | $25 |
 | hair-makeup | 20 min | 4 hrs | 2 | $150/hr | $50/hr | $25 |
 | headshot-hair-makeup | 20 min | 4 hrs | 2 | $150/hr | $50/hr | $25 |
@@ -123,6 +124,14 @@ Nails services have an optional nailsType field: "nails" (classic, 30 min), "nai
 - If user says "nails" or "manicure" → serviceType: "nails", nailsType: "nails"
 - If user says "nails and hand massage" or "mani with hand massage" → serviceType: "nails", nailsType: "nails-hand-massage"
 - If user says "express manicure" or "express mani" → serviceType: "nails", nailsType: "express-manicure" (20 minute appointments). Changing nailsType with update_service sets that type's appointment length unless you also pass appTime.
+
+### Color Analysis
+Color analysis is its own service (serviceType "color-analysis"): one on one sessions where a color analyst finds each person's season, best colors and metals.
+- Priced per analyst hour: $500 to the client, $250 an hour to the analyst (Will, 2026-12-09). The conference rate does not change it; recurring discounts apply as usual.
+- Appointments are 10 minutes by default, so one analyst sees 6 people an hour. For a small group that wants longer sessions, set appTime 15.
+- 2 hour minimum per analyst ($1,000). create_proposal and edit_proposal refuse less, and calculate_pricing never staffs it under 2 hours.
+- Every guest gets a printed season postcard and a digital palette, included in the price.
+- A sign-up link from the proposal makes color analysis its OWN event beside the day's other services (same code, same place and start time), so it keeps its 10 minute slots and the analyst's pay. When create_signup_link lists two events on one date, pass serviceType: "color-analysis" (or one of the other event's serviceTypes) to say which.
 
 ### Headshot Tiers
 | Tier | Pro Rate | Retouching | Appt Time | Default Hours |
@@ -411,7 +420,7 @@ const TOOLS = [
           items: {
             type: 'object',
             properties: {
-              serviceType: { type: 'string', enum: ['massage', 'facial', 'nails', 'hair', 'beard-trim', 'makeup', 'hair-makeup', 'headshot-hair-makeup', 'headshot', 'mindfulness', 'mindfulness-soles', 'mindfulness-movement', 'mindfulness-pro', 'mindfulness-cle', 'mindfulness-pro-reactivity'], description: 'Service type. For CLE mindfulness use "mindfulness-cle". For soles of the feet use "mindfulness-soles".' },
+              serviceType: { type: 'string', enum: ['massage', 'facial', 'nails', 'hair', 'beard-trim', 'color-analysis', 'makeup', 'hair-makeup', 'headshot-hair-makeup', 'headshot', 'mindfulness', 'mindfulness-soles', 'mindfulness-movement', 'mindfulness-pro', 'mindfulness-cle', 'mindfulness-pro-reactivity'], description: 'Service type. For CLE mindfulness use "mindfulness-cle". For soles of the feet use "mindfulness-soles".' },
               massageType: { type: 'string', enum: ['chair', 'table', 'massage'], description: 'For massage services only: chair, table, or general massage' },
               nailsType: { type: 'string', enum: ['nails', 'nails-hand-massage', 'express-manicure'], description: 'For nails services only: classic nails (30 min), nails + hand massages (35 min) or express manicures (20 min)' },
               headshotTier: { type: 'string', enum: ['basic', 'premium', 'executive'], description: 'For headshot services only: basic ($400/hr), premium ($500/hr), executive ($600/hr)' },
@@ -556,7 +565,7 @@ const TOOLS = [
     input_schema: {
       type: 'object',
       properties: {
-        serviceType: { type: 'string', enum: ['massage', 'facial', 'nails', 'hair', 'beard-trim', 'makeup', 'hair-makeup', 'headshot-hair-makeup', 'headshot'] },
+        serviceType: { type: 'string', enum: ['massage', 'facial', 'nails', 'hair', 'beard-trim', 'color-analysis', 'makeup', 'hair-makeup', 'headshot-hair-makeup', 'headshot'] },
         targetAppointments: { type: 'integer', description: 'Desired number of appointments' }
       },
       required: ['serviceType', 'targetAppointments']
@@ -858,6 +867,7 @@ const TOOLS = [
         proposalId: { type: 'string', description: 'UUID of the proposal to make it from. When it has several locations or dates, the reply lists them: ask which, then pass location and date.' },
         location: { type: 'string', description: 'Which of the proposal\'s locations (its label, e.g. "NYC").' },
         date: { type: 'string', description: 'Event date, YYYY-MM-DD. With a proposal it picks which date; a new date moves the event.' },
+        serviceType: { type: 'string', description: 'With a proposal whose date has two events (color analysis is its own event beside the rest of the day): which one, by a proposal service type it holds, e.g. "color-analysis" or "massage". The reply lists each event\'s serviceTypes.' },
         clientName: { type: 'string', description: 'The event name employees see, normally the company ("Acme"). Required without a proposal.' },
         startTime: { type: 'string', description: 'Start, in the office\'s local time: "12:00", "1:30 PM".' },
         endTime: { type: 'string', description: 'End, in the office\'s local time.' },

@@ -9,7 +9,7 @@
  * - Appointments per pro per hour = 60 / appTime
  */
 
-import { SERVICE_DEFAULTS, HEADSHOT_TIERS, MINDFULNESS_TYPES, calculateServiceResults } from './pricing-engine.js';
+import { SERVICE_DEFAULTS, HEADSHOT_TIERS, MINDFULNESS_TYPES, calculateServiceResults, COLOR_ANALYSIS_MIN_HOURS } from './pricing-engine.js';
 
 const MAX_HOURS_PER_DAY = 8;
 const HOUR_INCREMENT = 0.5;
@@ -58,11 +58,15 @@ function calculateEventOptions(serviceType, targetAppointments, overrides = {}) 
   for (let numPros = 1; numPros <= MAX_PROS; numPros++) {
     const exactHours = targetAppointments / (numPros * apptsPerProPerHour);
 
+    // Color analysis is booked for 2 hours or more, so a small group gets the minimum
+    // (and more appointments than it asked for) rather than a shorter visit.
+    const minHours = serviceType === 'color-analysis' ? COLOR_ANALYSIS_MIN_HOURS : 0;
+
     // Skip if it would exceed max day or be too short
     if (exactHours > MAX_HOURS_PER_DAY) continue;
-    if (exactHours < HOUR_INCREMENT) continue;
+    if (exactHours < HOUR_INCREMENT && !minHours) continue;
 
-    const roundedHours = roundUpToHalfHour(exactHours);
+    const roundedHours = Math.max(roundUpToHalfHour(exactHours), minHours);
 
     // After rounding, check we're still within max
     if (roundedHours > MAX_HOURS_PER_DAY) continue;

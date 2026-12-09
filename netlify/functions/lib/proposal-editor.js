@@ -17,7 +17,7 @@ import {
   conferenceRate,
   applyConferenceRates
 } from './pricing-engine.js';
-import { applyServiceDefaults, normalizeDate, sortDates, NAILS_TYPES, NAILS_APP_TIME } from './proposal-assembler.js';
+import { applyServiceDefaults, normalizeDate, sortDates, NAILS_TYPES, NAILS_APP_TIME, checkServiceMinimum } from './proposal-assembler.js';
 import { appointmentOptions, applySelectedSetup, startingChoice } from './appointment-options.js';
 import {
   getHolidayPackage,
@@ -255,6 +255,7 @@ function handleAddService(proposalData, customization, proposalRecord, op) {
     location,
     date
   });
+  checkServiceMinimum(service, 'add_service');
   // On a conference it starts at the $165 conference rate unless a rate was given.
   if (proposalData.eventType === 'conference' && op.service.hourlyRate === undefined) {
     service.hourlyRate = conferenceRate(service.hourlyRate);
@@ -489,6 +490,10 @@ function handleUpdateService(proposalData, customization, proposalRecord, op) {
       }
     }
   }
+
+  // Throwing fails the whole edit before anything is saved (slack-tools.js returns
+  // "Edit operation failed"), so the stored proposal stays as it was.
+  checkServiceMinimum(service, 'update_service');
 
   // Recalculate this service
   const { totalAppointments, serviceCost, proRevenue } = calculateServiceResults(service);

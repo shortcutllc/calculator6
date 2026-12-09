@@ -162,7 +162,7 @@ export function photoForProType(proType: string | null | undefined): string | nu
 export function dotClassFor(serviceType: string | undefined): string {
   const t = serviceType || '';
   if (t === 'hair' || t === 'beard-trim') return 'is-yellow';
-  if (t === 'facial' || t === 'nails' || t === 'nails-hand-massage' || t === 'makeup' || t.startsWith('mindfulness')) return 'is-pink';
+  if (t === 'facial' || t === 'color-analysis' || t === 'nails' || t === 'nails-hand-massage' || t === 'makeup' || t.startsWith('mindfulness')) return 'is-pink';
   return 'is-aqua';
 }
 

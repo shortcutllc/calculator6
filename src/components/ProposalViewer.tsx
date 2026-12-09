@@ -58,6 +58,17 @@ const SERVICE_DEFAULTS: { [key: string]: any } = {
     earlyArrival: 25,
     retouchingCost: 0
   },
+  // Color analysis (Will, 2026-12-09): 10 minute sessions, priced per analyst
+  // hour at $500 with $250 to the analyst. 15 minutes suits small groups.
+  'color-analysis': {
+    appTime: 10,
+    totalHours: 4,
+    numPros: 1,
+    proHourly: 250,
+    hourlyRate: 500,
+    earlyArrival: 25,
+    retouchingCost: 0
+  },
   nails: {
     appTime: 30,
     totalHours: 6,
@@ -234,6 +245,10 @@ const getServiceImagePath = (serviceType: string): string => {
       return '/Hair Slider.png';
     case 'beard-trim':
       return '/Beard Trim Slider.png';
+    // A stand-in card (Dec 2026): the color fan from BCG Boston's event on aqua. Swap
+    // public/Color Analysis Slider.png for a real photo when there is one.
+    case 'color-analysis':
+      return '/Color Analysis Slider.png';
     case 'nails':
       return '/Nails Slider.png';
     case 'makeup':
@@ -345,6 +360,8 @@ const getServiceDescription = (service: any): string => {
       return "Our office hair services menu offers precision cuts, professional styling, and grooming essentials, designed to keep employees looking sharp and feeling confident right at the workplace.";
     case 'beard-trim':
       return "Shape and even your beard and mustache.";
+    case 'color-analysis':
+      return "A professional color analyst meets each person one on one and finds the colors that suit them best, along with the metals that flatter them. Everyone leaves with a season postcard and a digital palette to use the next time they shop.";
     case 'headshot':
     case 'headshots':
       return "Our in-office headshot experience creates a consistent, professional appearance across your team. Elevate the experience with optional hair and makeup touch-ups so employees feel confident and camera-ready.";
@@ -3273,6 +3290,7 @@ The Shortcut Team`);
                                           <option value="facial">Facial</option>
                                           <option value="hair">Hair</option>
                                           <option value="beard-trim">Beard Trim</option>
+                                          <option value="color-analysis">Color Analysis</option>
                                           <option value="nails">Nails</option>
                                           <option value="makeup">Makeup</option>
                                           <option value="headshot">Headshots</option>

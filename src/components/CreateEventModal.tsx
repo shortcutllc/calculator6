@@ -268,6 +268,11 @@ const CreateEventModal: React.FC<CreateEventModalProps> = ({
                     </span>
                     <span className="text-text-dark-60 text-sm ml-2">
                       {evt.locationName} &middot; {formatDisplayDate(evt.eventDate)}
+                      {/* Color analysis is its own event on its date, so two events can
+                          share a location and date: name their services to tell them apart. */}
+                      {events.filter((e) => e.locationName === evt.locationName && e.eventDate === evt.eventDate).length > 1 && (
+                        <> &middot; {evt.services.map((s) => s.coordinatorServiceTitle || s.proposalServiceType).join(', ')}</>
+                      )}
                     </span>
                   </div>
                   {validationIssues.some(v => v.eventIndex === eventIndex) && evt.included && (

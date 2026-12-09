@@ -32,6 +32,7 @@ export function formatServiceType(type: string): string {
     'nails-hand-massage': 'Nails & Hand Massage',
     'hair': 'Hair & Styling',
     'beard-trim': 'Beard Trims',
+    'color-analysis': 'Color Analysis',
     'blowout': 'Blowout & Styling',
     'grooming': 'Grooming',
     'facials': 'Facials',

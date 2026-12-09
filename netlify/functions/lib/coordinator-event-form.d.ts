@@ -27,6 +27,11 @@ export function cleanSpaceName(raw?: string | null): string;
 export function serviceNoun(serviceType: string, massageFormat: string): string;
 export function nounForCoordinatorService(service: CoordinatorService | null): string;
 export function defaultDescription(nouns: string[]): string;
-/** One form per (location, date); the modal types the result as its EventFormData. */
+/** Proposal service types that become their own event (color analysis). */
+export const OWN_EVENT_SERVICE_TYPES: string[];
+/** The events one location and date becomes: the rest together, then one per own-event type. */
+export function eventGroups<T extends { serviceType?: string }>(services: T[]): Array<{ services: T[]; ownEvent: boolean }>;
+/** One form per (location, date), plus one per own-event service on that date; the modal
+ *  types the result as its EventFormData. */
 export function buildInitialEvents(proposal: any, surveyResponse?: any): any[];
 export function validateEvents(events: any[]): Array<{ eventIndex: number; field: string; message: string }>;

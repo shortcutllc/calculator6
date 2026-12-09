@@ -27,6 +27,7 @@ import {
   eventLinks,
   fillProTbdSeats,
   findSameEvent,
+  servicesOverlap,
   freeCode,
   isPlaceholder,
   PRO_TBD_IDS,
@@ -40,6 +41,7 @@ import {
 import {
   COORDINATOR_SERVICES,
   buildInitialEvents,
+  OWN_EVENT_MAX_PRO_HOURLY,
   defaultDescription,
   generateEventCode,
   nounForCoordinatorService,
@@ -163,6 +165,9 @@ const blankForm = () => ({
 
 const SERVICE_NAMES = COORDINATOR_SERVICES.map((s) => `${s.title} (${s.id})`).join(', ');
 
+/** An event form's coordinator service ids. */
+const serviceIdsOf = (form) => ((form && form.services) || []).map((s) => s.coordinatorServiceId).filter(Boolean);
+
 /**
  * The event form for this call: from the proposal (one of its location + date pairs)
  * when there is one, else blank; then whatever the caller set. Returns { form, issues,
@@ -175,6 +180,10 @@ async function planForm(params, supabase) {
   let form = blankForm();
   let proposal = null;
   let alreadyMade = [];
+  // The proposal's other events at this location and date (its color analysis runs as
+  // its own event beside the rest), so the same-day check doesn't take them for an
+  // event someone made by hand.
+  let siblingIds = [];
 
   if (has(params, 'proposalId')) {
     const loaded = await loadProposal(supabase, String(params.proposalId));
@@ -200,22 +209,33 @@ async function planForm(params, supabase) {
     // A date can be the proposal's, or a new one for an event that moved: only filter
     // by it when it picks out one of the proposal's.
     if (wantDate && matches.some((f) => f.eventDate === wantDate)) matches = matches.filter((f) => f.eventDate === wantDate);
+    // One location and date can hold two events: color analysis is its own event
+    // beside the rest of the day (coordinator-event-form.js eventGroups). serviceType
+    // picks one by a proposal service type it holds ("color-analysis", "massage").
+    const wantType = clean(params.serviceType).toLowerCase();
+    if (wantType && matches.length > 1) {
+      const byType = matches.filter((f) => f.services.some((s) => String(s.proposalServiceType || '').toLowerCase() === wantType));
+      if (byType.length) matches = byType;
+    }
     if (matches.length !== 1) {
       return {
         choose: forms.map((f) => ({
           location: f.locationName,
           date: f.eventDate,
           services: f.services.map((s) => s.coordinatorServiceTitle || s.proposalServiceType),
+          serviceTypes: Array.from(new Set(f.services.map((s) => s.proposalServiceType).filter(Boolean))),
           pros: f.numPros,
           alreadyMade: made
-            .filter((e) => e.location === f.locationName && e.date === f.eventDate)
+            .filter((e) => e.location === f.locationName && e.date === f.eventDate && servicesOverlap(e.services, serviceIdsOf(f)))
             .map((e) => e.signupUrl || e.coordinatorEventId),
         })),
         proposal,
       };
     }
     form = { ...matches[0] };
-    alreadyMade = made.filter((e) => e.location === form.locationName && e.date === form.eventDate);
+    const here = made.filter((e) => e.location === form.locationName && e.date === form.eventDate);
+    alreadyMade = here.filter((e) => servicesOverlap(e.services, serviceIdsOf(form)));
+    siblingIds = here.filter((e) => !alreadyMade.includes(e)).map((e) => e.coordinatorEventId);
     if (form.addressNote) warnings.push(form.addressNote);
     if (!form.fromSurvey?.address && proposal.status === 'approved') {
       warnings.push('The client has not filled in the post-approval survey, so the address and contact are from the proposal.');
@@ -323,7 +343,15 @@ async function planForm(params, supabase) {
   }
   if (!(form.numPros >= 1 && form.numPros <= 50)) issues.push('Say how many Pros (numPros, 1 to 50).');
   if (!(form.lengthPerService >= 5 && form.lengthPerService <= 480)) issues.push('Appointment length (appointmentMinutes) must be 5 to 480 minutes.');
-  if (!(form.hourlyRate >= 30 && form.hourlyRate <= 200)) issues.push('Pro pay (proHourlyRate) must be $30 to $200 an hour, the coordinator\'s own limit.');
+  // A color analysis event pays its analyst $250 an hour (Will, 2026-12-09), so it
+  // may go to $400; every other event keeps the coordinator's $200 limit.
+  const colorOnly = form.services.length > 0 && form.services.every((s) => s.coordinatorServiceId === 'Color_Analysis');
+  const maxPay = colorOnly ? OWN_EVENT_MAX_PRO_HOURLY : 200;
+  if (!(form.hourlyRate >= 30 && form.hourlyRate <= maxPay)) {
+    issues.push(colorOnly
+      ? `Pro pay (proHourlyRate) must be $30 to $${maxPay} an hour for a color analysis event.`
+      : 'Pro pay (proHourlyRate) must be $30 to $200 an hour, the coordinator\'s own limit.');
+  }
   if (form.groupClass && !(form.signupsPerTimeslot >= 2 && form.signupsPerTimeslot <= 500)) issues.push('A group class needs 2 to 500 spots per time (spotsPerTime).');
   if (!form.contactEmail || !/@/.test(form.contactEmail)) issues.push('Give the on-site contact\'s email (contactEmail).');
   if (!/^[A-Z0-9]{3,30}$/.test(form.eventCode || '')) issues.push('The event code (eventCode) must be 3 to 30 letters and digits.');
@@ -337,7 +365,7 @@ async function planForm(params, supabase) {
     warnings.push(`Only ${PRO_TBD_IDS.length} Pro TBD placeholders exist, so ${form.numPros - PRO_TBD_IDS.length} seat(s) take bookings only once real Pros are added.`);
   }
 
-  return { form, issues, warnings, proposal, alreadyMade };
+  return { form, issues, warnings, proposal, alreadyMade, siblingIds };
 }
 
 function formSummary(form, tz, startIso, endIso) {
@@ -407,11 +435,11 @@ export async function createSignupLink(params, supabase, userId, ctx = {}) {
   if (plan.choose) {
     return {
       needsChoice: true,
-      message: `${plan.proposal.client_name || 'This proposal'} has ${plan.choose.length} events (one per location and date). Ask which one, then call create_signup_link again with its location and date. Each event gets its own sign-up link; one call makes one.`,
+      message: `${plan.proposal.client_name || 'This proposal'} has ${plan.choose.length} events (one per location and date, and color analysis is its own event on its date). Ask which one, then call create_signup_link again with its location and date, plus serviceType (one of the event's serviceTypes) when two events share a date. Each event gets its own sign-up link; one call makes one.`,
       events: plan.choose,
     };
   }
-  const { form, issues, warnings, proposal, alreadyMade } = plan;
+  const { form, issues, warnings, proposal, alreadyMade, siblingIds } = plan;
 
   let tz = null;
   let instants = null;
@@ -428,6 +456,7 @@ export async function createSignupLink(params, supabase, userId, ctx = {}) {
     ? await findSameEvent(form.eventCode, instants.start, {
         address: form.address,
         room: (form.locationDescription || '').trim(),
+        serviceIds: serviceIdsOf(form),
       })
     : null;
 
@@ -444,7 +473,8 @@ export async function createSignupLink(params, supabase, userId, ctx = {}) {
     } else if (params.createAnother !== true) {
       // Most events are made by hand in the coordinator, so the proposal never hears of
       // them: look for one for this client on this day (the Staffing tab's name rule).
-      const sameDay = await clientEventsOnDay(form.name, form.eventDate, form.isTestEvent);
+      const sameDay = (await clientEventsOnDay(form.name, form.eventDate, form.isTestEvent))
+        .filter((e) => !(siblingIds || []).includes(e.objectId));
       if (sameDay.length) {
         issues.push(`The coordinator already has ${sameDay.length === 1 ? 'an event' : `${sameDay.length} events`} for this client that day: ${sameDay.slice(0, 3).map((e) => `"${e.name}" ${describeWhen(e.startTime?.iso, e.endTime?.iso, e.timezoneOffset, e.timezoneAbbreviation)} ${eventLinks(e.objectId, e.mobileEventCode).signupUrl}`).join('; ')}. Check with the user that this is a different event; pass createAnother: true only if it is.`);
       }
@@ -494,6 +524,7 @@ export async function createSignupLink(params, supabase, userId, ctx = {}) {
       date: form.eventDate,
       location: form.locationName,
       eventName: form.name,
+      services: serviceIdsOf(form),
       status: 'created',
       coordinatorEventId: eventId,
       signupUrl: links.signupUrl,

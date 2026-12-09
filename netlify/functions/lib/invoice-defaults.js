@@ -149,6 +149,7 @@ const SERVICE_NAMES = {
   facials: 'Facial',
   hair: 'Hair & Styling',
   'beard-trim': 'Beard Trim',
+  'color-analysis': 'Color Analysis',
   makeup: 'Makeup',
   'hair-makeup': 'Hair & Makeup',
   headshot: 'Headshot',

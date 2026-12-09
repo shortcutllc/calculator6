@@ -45,6 +45,17 @@ const SERVICE_DEFAULTS = {
     earlyArrival: 25,
     retouchingCost: 0
   },
+  // Color analysis (Will, 2026-12-09): 10 minute sessions, priced per analyst
+  // hour at $500 with $250 to the analyst. 15 minutes suits small groups.
+  'color-analysis': {
+    appTime: 10,
+    totalHours: 4,
+    numPros: 1,
+    proHourly: 250,
+    hourlyRate: 500,
+    earlyArrival: 25,
+    retouchingCost: 0
+  },
   nails: {
     appTime: 30,
     totalHours: 6,
@@ -306,6 +317,10 @@ const MINDFULNESS_TYPES = {
   'drop-in': { classLength: 30, fixedPrice: 1250, appTime: 30, totalHours: 0.5 },
   'mindful-movement': { classLength: 60, fixedPrice: 1500, appTime: 60, totalHours: 1 }
 };
+
+/** Color analysis is booked for at least 2 hours per analyst ($1,000 at $500 an
+ *  hour), the way the analysts themselves sell it (Will, 2026-12-09). */
+const COLOR_ANALYSIS_MIN_HOURS = 2;
 
 function isMindfulnessService(serviceType) {
   return serviceType === 'mindfulness' ||
@@ -752,6 +767,7 @@ function applyHolidayCombo(proposalData) {
 
 export {
   SERVICE_DEFAULTS,
+  COLOR_ANALYSIS_MIN_HOURS,
   HEADSHOT_TIERS,
   MINDFULNESS_TYPES,
   isMindfulnessService,

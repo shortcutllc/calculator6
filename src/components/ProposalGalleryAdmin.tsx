@@ -56,6 +56,7 @@ const ALL_SERVICE_TYPES = [
   'facial',
   'hair',
   'beard-trim',
+  'color-analysis',
   'nails',
   'makeup',
   'headshot',

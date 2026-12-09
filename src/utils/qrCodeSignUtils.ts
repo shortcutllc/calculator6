@@ -78,6 +78,7 @@ export const mapProposalServiceToQRType = (proposalType: string): ServiceType =>
     'table-massage': 'massage',
     'hair': 'hair-beauty',
     'beard-trim': 'hair-beauty',
+    'color-analysis': 'hair-beauty',
     'blowout': 'hair-beauty',
     'grooming': 'hair-beauty',
     'headshots': 'headshot',

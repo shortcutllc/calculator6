@@ -9,6 +9,7 @@ export const getServiceBorderClass = (serviceType: string): string => {
     case 'beard-trim':
       return 'border-l-[5px] border-l-shortcut-service-yellow';
     case 'facial':
+    case 'color-analysis':
       return 'border-l-[5px] border-l-shortcut-pink';
     case 'headshot':
     case 'headshots':

@@ -39,6 +39,7 @@ const DOT_CLASS: Record<string, string> = {
   headshots: 'is-aqua',
   facial: 'is-pink',
   facials: 'is-pink',
+  'color-analysis': 'is-pink',
   nails: 'is-pink',
   hair: 'is-yellow',
   'beard-trim': 'is-yellow',

@@ -57,6 +57,8 @@ export const COORDINATOR_SERVICES = [
   { id: 'beauty_05', title: 'Lip Wax', type: 'Beauty' },
   { id: 'beauty_06', title: 'Facial', type: 'Beauty' },
   { id: 'makeup_01', title: 'Makeup', type: 'Beauty' },
+  // Color analysis (BCG Boston's activity, Dec 2026). Proposals sell it from Dec 2026.
+  { id: 'Color_Analysis', title: 'Color Analysis Sessions', type: 'Beauty' },
   // Photo
   { id: 'headshot_01', title: 'Headshot, Hair + Make-up', type: 'Photo' },
   { id: 'headshot_02', title: 'Headshot + Make-up Only', type: 'Photo' },
@@ -94,6 +96,7 @@ export const PROPOSAL_TO_COORDINATOR_TYPE = {
   'mindfulness-pro': 'Mindfulness',
   'mindfulness-pro-reactivity': 'Mindfulness',
   'makeup': 'Beauty',
+  'color-analysis': 'Beauty',
 };
 
 // Default auto-select for each proposal service type (best initial match)
@@ -117,6 +120,7 @@ const DEFAULT_SERVICE_MATCH = {
   'mindfulness-pro': 'mindfulness_02',
   'mindfulness-pro-reactivity': 'mindfulness_02',
   'makeup': 'makeup_01',      // Makeup
+  'color-analysis': 'Color_Analysis', // Color Analysis Sessions
 };
 
 /** The key a proposal service matches the coordinator's services by: its nails
@@ -359,6 +363,7 @@ const SURVEY_ANSWER_LABELS = {
   nails_polish: 'Color preferences',
   facial_skin_type: 'Most common skin type',
   facial_sensitivities: 'Allergies or sensitivities',
+  color_analysis_room: 'Room for the analysts',
 };
 
 /** Per-service survey answers for the services in this event, one line each. */
@@ -393,6 +398,7 @@ export function serviceNoun(serviceType, massageFormat) {
   if (t === 'nails' || t === 'nails-hand-massage' || t === 'express-manicure') return 'nail';
   if (t === 'facial' || t === 'facials') return 'facial';
   if (t === 'makeup') return 'makeup';
+  if (t === 'color-analysis') return 'color analysis';
   if (t === 'headshot' || t === 'headshots') return 'headshot';
   if (t === 'mindfulness' || t.startsWith('mindfulness-')) return 'mindfulness';
   return '';
@@ -409,7 +415,9 @@ export function nounForCoordinatorService(service) {
     case 'Nails': return 'nail';
     case 'Photo': return 'headshot';
     case 'Mindfulness': return 'mindfulness';
-    case 'Beauty': return service.id === 'beauty_06' ? 'facial' : service.id === 'makeup_01' ? 'makeup' : 'beauty';
+    case 'Beauty':
+      if (service.id === 'Color_Analysis') return 'color analysis';
+      return service.id === 'beauty_06' ? 'facial' : service.id === 'makeup_01' ? 'makeup' : 'beauty';
     default: return '';
   }
 }
@@ -429,6 +437,7 @@ export function defaultDescription(nouns) {
     if (n.endsWith('massage')) return `Enjoy relaxing ${n} services from the Shortcut team.`;
     if (n === 'headshot') return 'Enjoy professional headshots from the Shortcut team.';
     if (n === 'mindfulness') return 'Enjoy a guided mindfulness session with the Shortcut team.';
+    if (n === 'color analysis') return 'Spring or Winter? Find your season and the shades that light you up in a quick one on one session with a color analyst.';
     return `The Shortcut team is here to help you look and feel great with ${n} services.`;
   }
   const list = unique.length === 2
@@ -438,10 +447,37 @@ export function defaultDescription(nouns) {
   return line.length <= 80 ? line : fallback;
 }
 
+// --- Services that run as their own event ---
+
+/**
+ * Proposal service types that become their OWN coordinator event (same series code,
+ * place and date as the rest of the day). One event averages its services'
+ * appointment lengths and Pro pay, and color analysis (10 minute sessions, $250 an
+ * hour to the analyst, Will 2026-12-09) would drag both for everyone. Add a type here
+ * only for the same reason.
+ */
+export const OWN_EVENT_SERVICE_TYPES = ['color-analysis'];
+
+/** The most an own-event service's Pro can be paid an hour (the coordinator's
+ *  Add Event form allows the same from Dec 2026). */
+export const OWN_EVENT_MAX_PRO_HOURLY = 400;
+
+/** The events one location and date becomes: every other service together, as
+ *  always, then one event per own-event type present. Empty groups are dropped. */
+export function eventGroups(services) {
+  const typeOf = (s) => String((s && s.serviceType) || '').toLowerCase();
+  const groups = [{ services: services.filter((s) => !OWN_EVENT_SERVICE_TYPES.includes(typeOf(s))), ownEvent: false }];
+  for (const t of OWN_EVENT_SERVICE_TYPES) {
+    groups.push({ services: services.filter((s) => typeOf(s) === t), ownEvent: true });
+  }
+  return groups.filter((g) => g.services.length);
+}
+
 // --- Build initial form data from proposal ---
 
 /**
- * One form per (location, date) the client kept. `proposal` is the staff screens'
+ * One form per (location, date) the client kept, plus one per own-event service on
+ * that date (OWN_EVENT_SERVICE_TYPES). `proposal` is the staff screens'
  * shape: { data, clientName?, clientEmail?, clientLogoUrl? } (a database row passes
  * its client_name etc. as those).
  */
@@ -493,127 +529,138 @@ export function buildInitialEvents(proposal, surveyResponse) {
         ? `The survey gave this address. The proposal had ${proposalAddress}.`
         : undefined;
 
-      // Map services with smart matching
-      const formServices = services.map(s => {
-        const format = s.massageType === 'table' || s.massageType === 'chair' ? s.massageType : surveyFormat;
-        // A nails line matches by its sub-type (express manicure, manicure +
-        // hand massage) when it has one, so the event gets that coordinator
-        // service rather than a Classic Manicure.
-        const match = findBestServiceMatch(matchKey(s), format);
-        return {
-          proposalServiceType: s.serviceType || '',
-          proposalNumPros: s.numPros || 1,
-          proposalTotalHours: s.totalHours || 4,
-          proposalAppTime: s.appTime || 20,
-          coordinatorServiceId: match?.id || '',
-          coordinatorServiceTitle: match?.title || '',
-          coordinatorServiceType: match?.type || '',
-          price: 0, // Events are sponsor-covered; employees don't pay per service
-        };
-      });
+      // Color analysis is its own event in the same series (eventGroups); every
+      // other service shares one event, as before.
+      for (const { services: group, ownEvent } of eventGroups(services)) {
+        // The therapist preference is for massage, never a split-off event.
+        const eventAdminLines = ownEvent ? adminLines.filter((l) => !l.startsWith('Therapist preference')) : adminLines;
 
-      const maxHours = Math.max(...services.map(s => s.totalHours || 4));
-      // The client's start time from the survey, else 9 AM. The end time adds
-      // the event's hours as minutes, so 6.9 or 4.5 hours still makes a valid time.
-      const surveyStart = surveyResponse?.responses?.[START_TIMES_KEY]?.[`${location}|${dateStr}`];
-      const startTime = isClock(surveyStart) ? surveyStart : '09:00';
-      const totalPros = services.reduce((sum, s) => sum + (s.numPros || 1), 0);
-      const avgRate = Math.round(
-        services.reduce((sum, s) => sum + (s.proHourly || 50), 0) / services.length
-      );
-      const totalPayment = Math.round(
-        services.reduce((sum, s) => sum + (s.serviceCost || 0), 0)
-      );
-      const avgAppTime = Math.round(
-        services.reduce((sum, s) => sum + (s.appTime || 20), 0) / services.length
-      );
+        // Map services with smart matching
+        const formServices = group.map(s => {
+          const format = s.massageType === 'table' || s.massageType === 'chair' ? s.massageType : surveyFormat;
+          // A nails line matches by its sub-type (express manicure, manicure +
+          // hand massage) when it has one, so the event gets that coordinator
+          // service rather than a Classic Manicure.
+          const match = findBestServiceMatch(matchKey(s), format);
+          return {
+            proposalServiceType: s.serviceType || '',
+            proposalNumPros: s.numPros || 1,
+            proposalTotalHours: s.totalHours || 4,
+            proposalAppTime: s.appTime || 20,
+            coordinatorServiceId: match?.id || '',
+            coordinatorServiceTitle: match?.title || '',
+            coordinatorServiceType: match?.type || '',
+            price: 0, // Events are sponsor-covered; employees don't pay per service
+          };
+        });
 
-      // Notes for Pros, in the coordinator's usual shape ("Please bring your
-      // massage chair." then "Entry instructions: …"), plus the client's
-      // per-service answers (nail services, retouching, skin type…).
-      const entry = surveyEntryFor(surveyResponse, location);
-      const staffLines = [];
-      if (formServices.some((s) => s.coordinatorServiceId === 'm_03')) staffLines.push('Please bring your massage chair.');
-      if (formServices.some((s) => s.coordinatorServiceId === 'm_04')) staffLines.push('Please bring your massage table.');
-      // Clients write these in the first person ("I will greet you downstairs"),
-      // so say who wrote it.
-      if (entry) staffLines.push(`Entry instructions${poc.name ? ` (from ${poc.name})` : ''}: ${entry}`);
-      const serviceLines = surveyServiceLines(surveyResponse, services.map((s) => s.serviceType || ''));
-      staffLines.push(...serviceLines);
+        const maxHours = Math.max(...group.map(s => s.totalHours || 4));
+        // The client's start time from the survey, else 9 AM. The end time adds
+        // the event's hours as minutes, so 6.9 or 4.5 hours still makes a valid time.
+        const surveyStart = surveyResponse?.responses?.[START_TIMES_KEY]?.[`${location}|${dateStr}`];
+        const startTime = isClock(surveyStart) ? surveyStart : '09:00';
+        const totalPros = group.reduce((sum, s) => sum + (s.numPros || 1), 0);
+        const avgRate = Math.round(
+          group.reduce((sum, s) => sum + (s.proHourly || 50), 0) / group.length
+        );
+        const totalPayment = Math.round(
+          group.reduce((sum, s) => sum + (s.serviceCost || 0), 0)
+        );
+        const avgAppTime = Math.round(
+          group.reduce((sum, s) => sum + (s.appTime || 20), 0) / group.length
+        );
 
-      const nouns = services.map((s) => {
-        const format = s.massageType === 'table' || s.massageType === 'chair' ? s.massageType : surveyFormat;
-        return serviceNoun(s.serviceType || '', format);
-      });
+        // Notes for Pros, in the coordinator's usual shape ("Please bring your
+        // massage chair." then "Entry instructions: …"), plus the client's
+        // per-service answers (nail services, retouching, skin type…).
+        const entry = surveyEntryFor(surveyResponse, location);
+        const staffLines = [];
+        if (formServices.some((s) => s.coordinatorServiceId === 'm_03')) staffLines.push('Please bring your massage chair.');
+        if (formServices.some((s) => s.coordinatorServiceId === 'm_04')) staffLines.push('Please bring your massage table.');
+        // Clients write these in the first person ("I will greet you downstairs"),
+        // so say who wrote it.
+        if (entry) staffLines.push(`Entry instructions${poc.name ? ` (from ${poc.name})` : ''}: ${entry}`);
+        const serviceLines = surveyServiceLines(surveyResponse, group.map((s) => s.serviceType || ''));
+        staffLines.push(...serviceLines);
 
-      events.push({
-        included: true,
-        expanded: events.length === 0,
-        name: clientName,
-        eventCode: generateEventCode(clientName, location),
-        category: 'Office',
-        description: defaultDescription(nouns),
-        locationName: location,
-        locationDescription: spaceName,
-        signupTitle: '',
-        signupHeadline: '',
-        seriesIntro: '',
-        attendeeInstructions: '',
-        confirmationSubject: '',
-        address: {
-          street: addressData.street || '',
-          unit: '',
-          city: addressData.city || '',
-          state: addressData.state || '',
-          zip: addressData.zip || '',
-          country: 'US',
-        },
-        addressNote,
-        fromSurvey: {
-          address: !!surveyAddress,
-          locationDescription: !!spaceName,
-          contact: !!(poc.name || poc.phone),
-          staffNotes: !!(entry || serviceLines.length),
-          adminNotes: adminLines.length > 0,
-        },
-        contactName: poc.name || clientName,
-        contactEmail: poc.email || clientEmail,
-        contactPhone: poc.phone,
-        startTime,
-        endTime: addHours(startTime, maxHours),
-        surveyStartTime: isClock(surveyStart) ? surveyStart : undefined,
-        eventDate: parseProposalDate(dateStr),
-        lengthPerService: avgAppTime,
-        groupClass: false,
-        signupsPerTimeslot: 1,
-        enableGuests: false,
-        maxGuests: 0,
-        optionalContact: false,
-        services: formServices,
-        numPros: totalPros,
-        hourlyRate: Math.max(30, Math.min(200, avgRate)),
-        payment: totalPayment,
-        taxRate: '',
-        // Optional fields
-        legacyName: '',
-        eventLinkURL: '',
-        sponsorName: clientName,
-        overrideNameCheck: false,
-        isTestEvent: false,
-        isSecret: false,
-        doesNotRequireTimeslots: false,
-        sendAutoEmailsManually: false,
-        // Same defaults as the coordinator's Add Event form. With multiple
-        // reservations off, an attendee can book only ONE event in the whole
-        // series (a massage blocks the mindfulness class). One booking per
-        // event still stops one person taking several slots in an event.
-        allowMultipleReservations: true,
-        oneReservationPerEvent: true,
-        managerPassword: '',
-        staffNotes: staffLines.join('\n'),
-        adminNotes: adminLines.join('\n'),
-        clientLogoUrl: data.clientLogoUrl || proposal.clientLogoUrl || '',
-      });
+        const nouns = group.map((s) => {
+          const format = s.massageType === 'table' || s.massageType === 'chair' ? s.massageType : surveyFormat;
+          return serviceNoun(s.serviceType || '', format);
+        });
+
+        events.push({
+          included: true,
+          expanded: events.length === 0,
+          name: clientName,
+          eventCode: generateEventCode(clientName, location),
+          category: 'Office',
+          description: defaultDescription(nouns),
+          locationName: location,
+          locationDescription: spaceName,
+          signupTitle: '',
+          signupHeadline: '',
+          seriesIntro: '',
+          attendeeInstructions: '',
+          confirmationSubject: '',
+          address: {
+            street: addressData.street || '',
+            unit: '',
+            city: addressData.city || '',
+            state: addressData.state || '',
+            zip: addressData.zip || '',
+            country: 'US',
+          },
+          addressNote,
+          fromSurvey: {
+            address: !!surveyAddress,
+            locationDescription: !!spaceName,
+            contact: !!(poc.name || poc.phone),
+            staffNotes: !!(entry || serviceLines.length),
+            adminNotes: eventAdminLines.length > 0,
+          },
+          contactName: poc.name || clientName,
+          contactEmail: poc.email || clientEmail,
+          contactPhone: poc.phone,
+          startTime,
+          endTime: addHours(startTime, maxHours),
+          surveyStartTime: isClock(surveyStart) ? surveyStart : undefined,
+          eventDate: parseProposalDate(dateStr),
+          lengthPerService: avgAppTime,
+          groupClass: false,
+          signupsPerTimeslot: 1,
+          enableGuests: false,
+          maxGuests: 0,
+          optionalContact: false,
+          services: formServices,
+          numPros: totalPros,
+          // $30 to $200 an hour, as the coordinator's Add Event form allows, except a
+          // color analysis event: its analyst is paid $250 (Will, 2026-12-09), up to
+          // $400. Headshot lines carry the client's $400+ per photographer hour as
+          // proHourly, so a wider cap for everyone would pay photographers that.
+          hourlyRate: Math.max(30, Math.min(ownEvent ? OWN_EVENT_MAX_PRO_HOURLY : 200, avgRate)),
+          payment: totalPayment,
+          taxRate: '',
+          // Optional fields
+          legacyName: '',
+          eventLinkURL: '',
+          sponsorName: clientName,
+          overrideNameCheck: false,
+          isTestEvent: false,
+          isSecret: false,
+          doesNotRequireTimeslots: false,
+          sendAutoEmailsManually: false,
+          // Same defaults as the coordinator's Add Event form. With multiple
+          // reservations off, an attendee can book only ONE event in the whole
+          // series (a massage blocks the mindfulness class). One booking per
+          // event still stops one person taking several slots in an event.
+          allowMultipleReservations: true,
+          oneReservationPerEvent: true,
+          managerPassword: '',
+          staffNotes: staffLines.join('\n'),
+          adminNotes: eventAdminLines.join('\n'),
+          clientLogoUrl: data.clientLogoUrl || proposal.clientLogoUrl || '',
+        });
+      }
     }
   }
 

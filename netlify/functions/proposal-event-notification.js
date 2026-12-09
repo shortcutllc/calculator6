@@ -3,7 +3,7 @@ import { clientIncluded } from './lib/client-picks.js';
 import { readStartTimes, describeStartTimes } from './lib/survey-start-times.js';
 
 const SERVICE_LABELS = {
-  massage: 'Massage', facial: 'Facials', nails: 'Nails', hair: 'Hair', 'beard-trim': 'Beard trims', makeup: 'Makeup',
+  massage: 'Massage', facial: 'Facials', nails: 'Nails', hair: 'Hair', 'beard-trim': 'Beard trims', 'color-analysis': 'Color analysis', makeup: 'Makeup',
   'hair-makeup': 'Hair + makeup', headshot: 'Headshots', 'headshot-hair-makeup': 'Hair + makeup for headshots',
   mindfulness: 'Mindfulness', 'sound-bath': 'Sound bath', yoga: 'Yoga', stretch: 'Assisted stretch',
   'crystal-sound-bath': 'Crystal sound bath', 'somatic-sound-bath': 'Somatic movement + sound bath',

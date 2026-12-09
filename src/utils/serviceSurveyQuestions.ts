@@ -102,6 +102,21 @@ export const SERVICE_SURVEY_BLOCKS: ServiceSurveyBlock[] = [
       },
     ],
   },
+  {
+    // Color analysis (Dec 2026). The answer goes to the event's staff notes as
+    // "Room for the analysts: ..." (coordinator-event-form.js).
+    label: 'Color Analysis',
+    blurb: 'So our analysts know where to set up.',
+    serviceTypes: ['color-analysis'],
+    questions: [
+      {
+        id: 'color_analysis_room',
+        type: 'open_text',
+        prompt:
+          'Which room can the analysts use? Each one needs a small table, two chairs and a power outlet, ideally in a quiet corner.',
+      },
+    ],
+  },
 ];
 
 /** Normalize a proposal service-type slug for block matching. */

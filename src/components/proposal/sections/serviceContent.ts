@@ -456,6 +456,75 @@ export const SERVICE_CONTENT: Record<string, ServiceSectionContent> = {
     ],
   },
 
+  // Color analysis (Will, 2026-12-09): 10 minute one on one sessions with a
+  // color analyst. Draft copy, awaiting Will's OK.
+  'color-analysis': {
+    label: 'Color Analysis',
+    whyShortcut: [
+      {
+        title: 'They Bring the Studio',
+        description:
+          'Every analyst is vetted by our team and arrives with the drapes, lighting and mirror. All the room needs is a table, two chairs and an outlet.',
+      },
+      {
+        title: 'No Line, No Clipboard',
+        description:
+          'Everyone picks a time on their own sign-up page and gets a reminder, so the day runs itself and nobody has to wrangle a queue.',
+      },
+      {
+        title: 'A Palette in Their Pocket',
+        description:
+          'Everyone leaves with their season on a printed postcard and a digital palette on their phone, so the colors are right there the next time they shop.',
+      },
+    ],
+    benefitsHeading: 'Employee Benefits',
+    benefits: [
+      {
+        iconName: 'Clock',
+        title: 'Ten Minutes, Big Reveal',
+        description:
+          'A session fits between meetings. People step out, find their season and are back at their desks with something to talk about.',
+      },
+      {
+        iconName: 'Palette',
+        title: 'Colors That Light Them Up',
+        description:
+          'People see which shades brighten their face and which metals suit them, so shopping gets faster and a lot more fun.',
+      },
+      {
+        iconName: 'Users',
+        title: 'Instant Conversation Starter',
+        description:
+          'Expect people to compare seasons for the rest of the day. It is a natural fit for a team day, a celebration or a client event.',
+      },
+    ],
+    whatsIncludedHeading: "What's Included",
+    whatsIncluded: [
+      {
+        iconName: 'Palette',
+        title: 'Color Analysis',
+        description: 'A one on one session to find each person\'s season',
+      },
+      {
+        iconName: 'Clock',
+        title: '10 Minute Appointments',
+        description: 'Each person books a time ahead',
+      },
+      {
+        iconName: 'FileText',
+        title: 'Season Postcard',
+        description: 'A printed postcard and a digital palette for every guest',
+      },
+    ],
+    featuresHeading: 'Every color analysis event comes with:',
+    features: [
+      'Professional drapes and lighting',
+      'A season postcard for every guest',
+      'A digital palette to keep',
+      'Space left pristine',
+    ],
+  },
+
   'hair-makeup': {
     label: 'Hair + Makeup',
     whyShortcut: [

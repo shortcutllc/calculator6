@@ -30,6 +30,7 @@ const DOT: Record<string, string> = {
   headshots: 'var(--sc-aqua)',
   facial: 'var(--sc-pink)',
   facials: 'var(--sc-pink)',
+  'color-analysis': 'var(--sc-pink)',
   nails: 'var(--sc-pink)',
   hair: 'var(--sc-yellow)',
   'beard-trim': 'var(--sc-yellow)',

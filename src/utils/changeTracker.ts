@@ -10,6 +10,8 @@ const getServiceDisplayName = (serviceType: string): string => {
       return 'Hair + Makeup';
     case 'beard-trim':
       return 'Beard Trim';
+    case 'color-analysis':
+      return 'Color Analysis';
     case 'headshot-hair-makeup':
       return 'Hair + Makeup for Headshots';
     case 'headshot':

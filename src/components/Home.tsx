@@ -179,6 +179,17 @@ const SERVICE_DEFAULTS = {
     earlyArrival: 25,
     retouchingCost: 0
   },
+  // Color analysis (Will, 2026-12-09): 10 minute sessions, priced per analyst
+  // hour at $500 with $250 to the analyst. 15 minutes suits small groups.
+  'color-analysis': {
+    appTime: 10,
+    totalHours: 4,
+    numPros: 1,
+    proHourly: 250,
+    hourlyRate: 500,
+    earlyArrival: 25,
+    retouchingCost: 0
+  },
   nails: {
     appTime: 30,
     totalHours: 6,
@@ -1705,6 +1716,7 @@ const Home: React.FC = () => {
                         <option value="facial">Facial</option>
                         <option value="hair">Hair</option>
                         <option value="beard-trim">Beard Trim</option>
+                        <option value="color-analysis">Color Analysis</option>
                         <option value="nails">Nails</option>
                         <option value="makeup">Makeup</option>
                         <option value="headshot">Headshots</option>

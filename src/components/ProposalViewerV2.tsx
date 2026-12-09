@@ -190,6 +190,17 @@ const SERVICE_DEFAULTS: Record<string, any> = {
     earlyArrival: 25,
     retouchingCost: 0,
   },
+  // Color analysis (Will, 2026-12-09): 10 minute sessions, priced per analyst
+  // hour at $500 with $250 to the analyst. 15 minutes suits small groups.
+  'color-analysis': {
+    appTime: 10,
+    totalHours: 4,
+    numPros: 1,
+    proHourly: 250,
+    hourlyRate: 500,
+    earlyArrival: 25,
+    retouchingCost: 0,
+  },
   nails: {
     appTime: 30,
     totalHours: 6,
@@ -328,6 +339,7 @@ const SERVICE_TYPE_OPTIONS: Array<{ value: string; label: string }> = [
   { value: 'facial', label: 'Facial' },
   { value: 'hair', label: 'Hair' },
   { value: 'beard-trim', label: 'Beard Trim' },
+  { value: 'color-analysis', label: 'Color Analysis' },
   { value: 'nails', label: 'Nails' },
   { value: 'makeup', label: 'Makeup' },
   { value: 'headshot', label: 'Headshot' },
