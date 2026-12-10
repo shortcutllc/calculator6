@@ -1,3 +1,14 @@
+# The AI connector (/.netlify/functions/mcp) uses a personal key in its URL, not
+# OAuth. Apps look for a sign-in service at these addresses before connecting;
+# the catch-all below used to answer them with the app's page (200), so Claude
+# took it for one and failed to "register" (Will, 2026-12-10). A 404 says there
+# is none.
+/.well-known/oauth-protected-resource      /no-oauth.json   404!
+/.well-known/oauth-protected-resource/*    /no-oauth.json   404!
+/.well-known/oauth-authorization-server    /no-oauth.json   404!
+/.well-known/oauth-authorization-server/*  /no-oauth.json   404!
+/.well-known/openid-configuration          /no-oauth.json   404!
+/.well-known/openid-configuration/*        /no-oauth.json   404!
 /robots.txt    /robots.txt    200
 /holiday-generic    /index.html    200
 /holiday2025    /index.html    200

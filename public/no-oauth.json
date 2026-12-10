@@ -1,0 +1,4 @@
+{
+  "error": "not_found",
+  "message": "The Shortcut proposals connector does not use OAuth sign-in. Add it with your personal key in the URL: https://proposals.getshortcut.co/.netlify/functions/mcp?key=sk_shortcut_... (keys from Will). See https://proposals.getshortcut.co/ai-guide/"
+}
