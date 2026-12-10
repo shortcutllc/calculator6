@@ -1,12 +1,24 @@
 // Date utility functions to handle timezone issues with date inputs
 
 /**
+ * A proposal day with no date yet. Several undated days at one location get
+ * numbered keys: "TBD", "TBD-2", "TBD-3".
+ */
+export function isTbdDateKey(key: string | null | undefined): boolean {
+  return typeof key === 'string' && /^TBD(-\d+)?$/i.test(key.trim());
+}
+
+/**
  * Parses a date string in YYYY-MM-DD format as a local date
  * This prevents timezone conversion issues when displaying dates
  */
 export function parseLocalDate(dateString: string): Date {
   if (!dateString) return new Date();
-  
+
+  // A TBD day is not a date. Chrome would otherwise read "TBD-2" as
+  // Feb 1, 2001, and the client page showed TBD days as Feb 1, Mar 1...
+  if (isTbdDateKey(dateString)) return new Date(NaN);
+
   // If it's already in YYYY-MM-DD format, parse it as local date
   if (/^\d{4}-\d{2}-\d{2}$/.test(dateString)) {
     const [year, month, day] = dateString.split('-');

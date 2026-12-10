@@ -7,7 +7,7 @@ import { LoadingSpinner } from './LoadingSpinner';
 import { flushSync } from 'react-dom';
 import { PdfModeContext } from './proposal/shared/pdfMode';
 import { summaryShape, unitWord, buildSummaryGroups } from './proposal/summaryGroups';
-import { parseLocalDate } from '../utils/dateHelpers';
+import { parseLocalDate, isTbdDateKey } from '../utils/dateHelpers';
 import { isStaffDevice } from '../utils/staffDevice';
 import {
   calculateServiceResults,
@@ -110,7 +110,7 @@ const toStripImages = (items?: GalleryItem[]): string[] =>
 // west of UTC — a Jul 24 event would read "Jul 23" to the prospect. parseLocalDate
 // builds the date in the local zone so the label matches the booked day.
 const formatDateLabel = (raw: string): string => {
-  if (!raw || raw === 'TBD') return 'Date TBD';
+  if (!raw || isTbdDateKey(raw)) return 'Date TBD';
   try {
     const parsed = parseLocalDate(raw);
     if (Number.isNaN(parsed.getTime())) return raw;
@@ -120,8 +120,10 @@ const formatDateLabel = (raw: string): string => {
   }
 };
 
-/** "Tue, Oct 27" for a summary group; TBD and unparseable keys pass through. */
+/** "Tue, Oct 27" for a summary group; any TBD day reads "Date TBD", and
+ *  unparseable keys pass through. */
 const formatShortDate = (raw: string): string => {
+  if (isTbdDateKey(raw)) return 'Date TBD';
   try {
     const d = parseLocalDate(raw);
     return Number.isNaN(d.getTime()) ? raw : format(d, 'EEE, MMM d');
@@ -714,7 +716,7 @@ const StandaloneProposalViewerV2: React.FC = () => {
       Object.keys(byDate || {}).forEach((d) => dates.push(d))
     );
     const parsed = dates
-      .map((d) => ({ raw: d, t: new Date(d).getTime() }))
+      .map((d) => ({ raw: d, t: parseLocalDate(d).getTime() }))
       .filter((x) => !isNaN(x.t))
       .sort((a, b) => a.t - b.t);
     if (!parsed.length) return null;
@@ -1300,7 +1302,7 @@ const StandaloneProposalViewerV2: React.FC = () => {
     const mLocations = Object.keys(displayData.services || {});
     const mMultiLoc = mLocations.length > 1;
     const parsedDates = allDates
-      .map((d) => ({ raw: d, t: new Date(d).getTime() }))
+      .map((d) => ({ raw: d, t: parseLocalDate(d).getTime() }))
       .filter((x) => !isNaN(x.t))
       .sort((a, b) => a.t - b.t);
     let mDateLabel = 'Dates to be confirmed';

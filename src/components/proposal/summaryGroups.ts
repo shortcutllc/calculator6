@@ -15,6 +15,8 @@
 // locations are all named "..., Day N" (e.g. "LegalOps Conference, Day 1").
 // Anything else is a regular office proposal.
 
+import { isTbdDateKey } from '../../utils/dateHelpers';
+
 const DAY_SUFFIX = /(?:^|[,·|–-]\s*|\s)day\s*(\d+)\s*$/i;
 
 export interface SummaryShape {
@@ -47,7 +49,8 @@ export function groupLabel(
   shape: SummaryShape,
   shortDate: (raw: string) => string
 ): string {
-  const d = date && date !== 'TBD' ? shortDate(date) : '';
+  // "TBD", "TBD-2"...: no date yet, so the label leaves it off.
+  const d = date && !isTbdDateKey(date) ? shortDate(date) : '';
   // "Day N" when the location says so; a conference named otherwise falls
   // through to its location and date.
   const n = shape.multiDay ? location.match(DAY_SUFFIX)?.[1] : undefined;
