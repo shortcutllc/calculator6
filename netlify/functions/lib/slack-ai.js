@@ -265,6 +265,15 @@ Never add the free class as a service, never set a discount on holiday services 
 - After creating a sign, share the URL so the user can view/print it.
 - To see existing signs, use list_qr_code_signs. To view a specific sign, use get_qr_code_sign.
 
+## Client Emails (Key Info and post-call) and any email with links
+- The Key Info email (sent once a proposal is approved) and the post-call email come from build_client_email, never written from scratch: it returns the staff Client Email Creator's own template, formatted, with the booking link, manager page, signage, Pros and invoice filled from the proposal.
+- To put it in Gmail: build_client_email with createDraft: true and to (or replyToMessageId to answer the client's thread). It saves the draft in the user's own Gmail with the formatting and direct links, and returns openUrl. Give the user that link. Nothing is sent.
+- Any other email with links: create_gmail_draft (html, or text where links become links). Same mailbox, same direct links.
+- NEVER put an email with links in Gmail through the Gmail connector's create_draft or update_draft: that connector rewrites every link into https://www.google.com/url?q=<link>&source=gmail&ust=... which expires a day later and shows clients a "Redirect Notice" page. If createDraft fails (no Gmail connected), say so; don't fall back to it.
+- To change the wording, call build_client_email again with note (a paragraph after the greeting) or the field to change. Fill whatever it lists in missing before drafting.
+- It signs as Jaimie Pritchard, Head of Operations (the template's). When someone else sends it, pass signOff: "gmail" for their own Gmail signature, or "Name, Title".
+- Links: always the direct URL. Gmail shows links in emails it displays as https://www.google.com/url?q=<real link>&...; never copy one of those. If you have one, use the <real link> after q= (%23 is #). The tools unwrap them automatically.
+
 ## Sign-up Links and Staffing (coordinator events)
 - A sign-up link is a coordinator event (admin.shortcutpros.com): the page where the client's employees book appointment times. Use create_signup_link when someone asks for a sign-up link, booking link, or to set up the event in the coordinator. It is NOT the proposal's demo link.
 - The demo link: every proposal already links the client to a demo booking page made for them (the coordinator's demo day shown with their name, logo and services; bookings on it are tests). Nothing to create. It is demoSignupUrl in the result of get_proposal, create_proposal and edit_proposal. When someone asks for the demo link, the test sign-up link or "the link to try booking", call get_proposal and share demoSignupUrl exactly. Never build one yourself. set_proposal_field signupLink replaces it with a specific test event only when the user gives one.
@@ -1125,6 +1134,55 @@ const TOOLS = [
         remove: { type: 'array', items: { type: 'string' }, description: 'barberIds to take out.' }
       },
       required: ['groupId']
+    }
+  },
+  // --- Client emails (lib/client-emails.js) ---
+  {
+    name: 'build_client_email',
+    description: 'Build a client email from the staff Client Email Creator\'s templates, complete and formatted, ready for Gmail: the Key Info email (approved proposals: booking link and employee blurb, signage, space prep, manager page, the Pros, the invoice) or the post-call email (proposal and demo booking links). Fills everything it can from the proposal: its coordinator events\' booking and manager page links, its QR sign, its Stripe invoice link and due date, and the Pros on its events. Returns subject, htmlBody and textBody, plus what is still missing. With createDraft: true it also saves the email as a draft in YOUR OWN Gmail (the caller\'s), formatting and links exactly as built, and returns the link to open it; nothing is sent. Use that, not the Gmail connector\'s create_draft, which rewrites every link into a Google redirect.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        proposalId: { type: 'string', description: 'The proposal (from search_proposals).' },
+        emailType: { type: 'string', enum: ['key-info', 'post-call'], description: 'Default: key-info for an approved proposal, else post-call.' },
+        serviceVariant: { type: 'string', enum: ['massage', 'hair', 'nails', 'generic'], description: 'Which space prep and blurb to use. Default: from the proposal\'s services.' },
+        note: { type: 'string', description: 'Optional paragraph(s) placed right after the greeting, e.g. "As you asked, every location is on one sign-up link." Plain text; blank lines start new paragraphs.' },
+        contactName: { type: 'string', description: 'First name in the greeting. Default: the proposal\'s contact.' },
+        eventDate: { type: 'string', description: 'Override the event date (YYYY-MM-DD or written out). Default: the next date on the proposal.' },
+        eventType: { type: 'string', description: 'Override the service name, e.g. "chair massage".' },
+        bookingLink: { type: 'string', description: 'Override the employee booking link.' },
+        managerPageLink: { type: 'string', description: 'Override the manager page link.' },
+        qrCodeSignLink: { type: 'string', description: 'Override the signage link.' },
+        invoiceLink: { type: 'string', description: 'Override the invoice payment link.' },
+        paymentDueDate: { type: 'string', description: 'Override the invoice due date.' },
+        pros: { type: 'array', items: { type: 'object', properties: { name: { type: 'string' }, type: { type: 'string' } } }, description: 'Override the Pros listed, each { name, type }.' },
+        proposalLink: { type: 'string', description: 'Post-call: override the proposal link.' },
+        testSignupLink: { type: 'string', description: 'Post-call: override the demo booking link (default demoSignupUrl).' },
+        subject: { type: 'string', description: 'Override the subject line.' },
+        createDraft: { type: 'boolean', description: 'true saves it as a draft in the caller\'s own Gmail (needs Gmail connected on the proposals site). Pass to, or replyToMessageId.' },
+        to: { type: 'array', items: { type: 'string' }, description: 'With createDraft: recipient emails. Default when replying: the sender of replyToMessageId.' },
+        cc: { type: 'array', items: { type: 'string' }, description: 'With createDraft: cc emails.' },
+        replyToMessageId: { type: 'string', description: 'With createDraft: a Gmail message id (from your Gmail tools) to answer, so the draft goes in that thread as "Re: ...".' },
+        includeSignature: { type: 'boolean', description: 'With createDraft: append the sender\'s Gmail signature (automatic with signOff "gmail").' },
+        signOff: { type: 'string', description: 'Who signs it. Leave out for the template\'s (Jaimie Pritchard, Head of Operations). "gmail" ends with just "Best," so the sender\'s own Gmail signature follows (create_draft includeSignature: true). Or "Name, Title".' }
+      },
+      required: ['proposalId']
+    }
+  },
+  {
+    name: 'create_gmail_draft',
+    description: 'Save an email as a draft in YOUR OWN Gmail (the caller\'s mailbox, through the proposals site\'s Gmail connection), with every link exactly as written. Use it for any email that has links, instead of the Gmail connector\'s create_draft, which rewrites links into https://www.google.com/url?q=... redirects that expire after a day. Give html (formatted) or text (plain; links become links, [Label](url) becomes linked text). replyToMessageId answers a message in its thread. Nothing is sent: the user opens the draft and sends it. For the Key Info or post-call email use build_client_email with createDraft instead.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        to: { type: 'array', items: { type: 'string' }, description: 'Recipient emails. Default when replying: the sender of replyToMessageId.' },
+        cc: { type: 'array', items: { type: 'string' } },
+        subject: { type: 'string', description: 'Default when replying: "Re: " and the thread\'s subject.' },
+        html: { type: 'string', description: 'The email as HTML, with <a href="https://..."> links.' },
+        text: { type: 'string', description: 'Or the email as plain text: links and [Label](https://...) become links, **bold** becomes bold.' },
+        replyToMessageId: { type: 'string', description: 'A Gmail message id to answer in its thread.' },
+        includeSignature: { type: 'boolean', description: 'Default true: append your Gmail signature.' }
+      }
     }
   },
   {

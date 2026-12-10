@@ -160,10 +160,11 @@ function renderMarkdownLinks(escapedBody) {
  *  inReplyTo/references (RFC Message-ID of the message being replied to) make the
  *  send a TRUE reply on the recipient's side (Outlook/etc. thread on these
  *  headers, not on Gmail's internal threadId). */
-function buildRaw({ from, to, subject, bodyHtml, inReplyTo, references, extraHeaders }) {
+function buildRaw({ from, to, cc, subject, bodyHtml, inReplyTo, references, extraHeaders }) {
   const headers = [
     `From: ${from}`,
     `To: ${to}`,
+    ...(cc ? [`Cc: ${cc}`] : []),
     `Subject: ${subject}`,
     'MIME-Version: 1.0',
     'Content-Type: text/html; charset="UTF-8"',
@@ -242,6 +243,56 @@ export async function createDraft(accessToken, { from, to, subject, body, signat
   const j = await r.json();
   if (!r.ok) throw new Error(`gmail draft create failed: ${j.error?.message || r.status}`);
   return { id: j.id, messageId: j.message?.id || null, threadId: j.message?.threadId || null };
+}
+
+/** A header value with non-ASCII text (an em dash, an accent) as RFC 2047
+ *  encoded-words, so Gmail shows it as typed. Plain ASCII passes through. */
+export function encodeHeader(value) {
+  const v = String(value || '').replace(/[\r\n]+/g, ' ');
+  return /^[\x20-\x7e]*$/.test(v) ? v : `=?UTF-8?B?${Buffer.from(v, 'utf-8').toString('base64')}?=`;
+}
+
+/**
+ * A Gmail draft from finished HTML (Will, 2026-12-10): the client email templates
+ * and any email the AI tools write with links. Raw MIME through drafts.create, so
+ * Gmail stores the HTML and its links exactly as given. The Gmail connector the
+ * AIs had been using rewrites every link into a www.google.com/url redirect that
+ * expires a day later (9 such links in Will's drafts, Nov 27 to Dec 10; 0 in the
+ * 13 drafts this file made). `inReplyTo`/`references` (the RFC Message-ID being
+ * answered) plus `threadId` make it a reply in the client's thread.
+ * Returns { id, messageId, threadId }; open it at draftOpenUrl(email, messageId).
+ */
+export async function createHtmlDraft(accessToken, { from, to, cc, subject, html, threadId, inReplyTo, references }) {
+  const raw = buildRaw({ from, to, cc, subject: encodeHeader(subject), bodyHtml: html, inReplyTo, references });
+  const message = threadId ? { raw, threadId } : { raw };
+  const r = await fetch(`${GMAIL}/drafts`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ message }),
+  });
+  const j = await r.json();
+  if (!r.ok) throw new Error(`gmail draft create failed: ${j.error?.message || r.status}`);
+  return { id: j.id, messageId: j.message?.id || null, threadId: j.message?.threadId || null };
+}
+
+/** The link that opens a draft in Gmail's compose window (see memory: only
+ *  #drafts/<hex message id> works). */
+export function draftOpenUrl(email, messageId) {
+  return `https://mail.google.com/mail/u/0/?authuser=${encodeURIComponent(email)}#drafts/${messageId}`;
+}
+
+/** The account's send-as display name, for the From line ("Will Newton" <will@...>). */
+export async function sendAsName(accessToken, fromEmail) {
+  try {
+    const r = await fetch(`${GMAIL}/settings/sendAs`, { headers: { Authorization: `Bearer ${accessToken}` } });
+    if (!r.ok) return null;
+    const j = await r.json();
+    const want = lc(fromEmail);
+    const match = (j.sendAs || []).find((x) => lc(x.sendAsEmail) === want);
+    return (match && match.displayName) || null;
+  } catch {
+    return null;
+  }
 }
 
 /** Delete a Gmail draft by id. Silently no-ops on failure — never block the

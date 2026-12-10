@@ -21,6 +21,8 @@ import { getAccessToken, getThread, bodyFromPayload, lc as lcGmail } from './gma
 import { createSignupLink, findSignupLinks, getEventStaffing, findPros, listProGroups, addProToEvent } from './signup-links.js';
 import { addDays, buildInvoiceLineItems, defaultPaymentDue, invoiceRecipient, paymentDueNote, stripeDueTimestamp } from './invoice-defaults.js';
 import { proposalSignupDemo } from './demo-signup.js';
+import { buildClientEmail } from './client-emails.js';
+import { createGmailDraft } from './gmail-drafts.js';
 import { effectiveService } from './client-picks.js';
 import { STAFFING_TOOL_HANDLERS } from './staffing-tools.js';
 import { listEventRequests, getEventRequest } from './event-requests.js';
@@ -97,6 +99,9 @@ const TOOL_HANDLERS = {
       async (params, supabase, userId, ctx) => fn(params, supabase, { email: await callerEmail(supabase, ctx) }),
     ])
   ),
+  // Drafts go in the caller's own Gmail: the key's owner, or Pro's Slack user.
+  build_client_email: async (params, supabase, userId, ctx) => buildClientEmail(params, supabase, { email: await callerEmail(supabase, ctx) }),
+  create_gmail_draft: async (params, supabase, userId, ctx) => createGmailDraft(params, supabase, await callerEmail(supabase, ctx)),
   create_invoice: handleCreateInvoice,
   search_invoices: handleSearchInvoices,
   get_invoice: handleGetInvoice,
