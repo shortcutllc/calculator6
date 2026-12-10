@@ -19,6 +19,7 @@
  * batch) and gets a JSON reply. No sessions and no server-sent stream, so
  * GET is refused, which the spec allows.
  */
+import { createHash } from 'node:crypto';
 import { TOOLS, SYSTEM_PROMPT_TEXT } from './lib/slack-ai.js';
 import { executeTool } from './lib/slack-tools.js';
 import { authenticate } from './lib/staff-auth.js';
@@ -26,7 +27,17 @@ import { buildPositioningBlock } from './lib/positioning.js';
 import { notifyProposalCreated, notifyProposalEdited } from './lib/slack-notifier.js';
 
 const PROTOCOL_VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05'];
-const SERVER_INFO = { name: 'shortcut-proposals', title: 'Shortcut proposals', version: '1.0.0' };
+/* The tool list changes with nearly every deploy, and apps that save it (Claude
+   Duet on desktop, 2026-12-10) kept the old one: the server said listChanged:
+   false and version 1.0.0 since October. Now it says the list can change, and the
+   version is a fingerprint of the exact list this key gets, so any change to a
+   tool, its schema or the guide gives a new version. The server is stateless and
+   sends no list_changed notification; an app refetches on reconnect. */
+const SERVER_NAME = { name: 'shortcut-proposals', title: 'Shortcut proposals' };
+export function toolsVersion(tools, instructions) {
+  const h = createHash('sha256').update(JSON.stringify({ tools, instructions })).digest();
+  return `1.1.${h.readUInt32BE(0)}`;
+}
 
 const EXPOSED = new Set([
   'create_proposal', 'edit_proposal', 'search_proposals', 'get_proposal', 'duplicate_proposal',
@@ -168,8 +179,8 @@ async function handle(msg, ctx) {
       const asked = msg.params?.protocolVersion;
       return rpcResult(msg.id, {
         protocolVersion: PROTOCOL_VERSIONS.includes(asked) ? asked : PROTOCOL_VERSIONS[0],
-        capabilities: { tools: { listChanged: false } },
-        serverInfo: SERVER_INFO,
+        capabilities: { tools: { listChanged: true } },
+        serverInfo: { ...SERVER_NAME, version: toolsVersion(toolList(ctx.user.email), guide(ctx.user.email)) },
         instructions: guide(ctx.user.email),
       });
     }
