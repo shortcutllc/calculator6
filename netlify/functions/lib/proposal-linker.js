@@ -66,7 +66,10 @@ async function createOption(supabase, proposalId, userId, options = {}) {
 
   // Deep clone the source data for the new option
   const clonedData = JSON.parse(JSON.stringify(source.data));
-  clonedData.clientName = `${source.client_name} - ${optionName}`;
+  // The option keeps the client's name: the client page reads "Prepared for
+  // <clientName>", and the option's label goes on the switcher (option_name).
+  // The staff viewers' "add option" does the same.
+  clonedData.clientName = clonedData.clientName || source.client_name;
 
   const newOption = {
     data: clonedData,
