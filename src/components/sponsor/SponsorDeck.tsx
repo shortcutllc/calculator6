@@ -6,12 +6,18 @@ import { buildLoungeDemoLink } from '../../utils/demoSignupLink';
 import { fetchPublicSponsorDeck, fetchSponsorDeckPreview, fetchOrganizerDeckPreview, deckUrl } from '../../services/sponsorPageService';
 import type { DeckTierId, SponsorDeckConfig } from '../../types/sponsorPage';
 import StationModal, { useGalleryByKey } from './StationModal';
-import GalleryStrip, { type GalleryPhoto } from './GalleryStrip';
+import GalleryStrip from './GalleryStrip';
 import { ShortcutLockup as InlineLockup } from './ShortcutLockup';
 import NavLockup from '../sterling/ShortcutLockup';
 import { Sec, CountTo } from '../sterling/swMotion';
 import { LOGOS } from '../sterling/sterlingData';
-import { LOUNGE_RENDERING } from './sponsorData';
+import {
+  DECK_HERO_PHOTOS as HERO_PHOTOS,
+  DECK_GALLERY as GALLERY,
+  DECK_STATION_BODY as STATION_BODY,
+  STATION_GUESTS as GUESTS,
+  whiteMarkSrc as markSrc,
+} from './sponsorData';
 import { SPONSOR_SERVICES, type SponsorServiceId } from '../../utils/sponsorPackages';
 import '../sterling/sterling-partner.css';
 import '../sterling/sterling-sections.css';
@@ -42,35 +48,11 @@ import '../../styles/option-cards.css';
    See src/styles/sponsor-deck.css.
    ───────────────────────────────────────────── */
 
-/* Each station's line for a sponsor, on the back of its rail card. */
-const STATION_BODY: Record<SponsorServiceId, string> = {
-  reset: 'Chair massage set up like a small spa, with privacy screens, soothing scents, soft lighting and music.',
-  glow: 'A pop-up salon and barbershop. Blowouts, cuts, makeup, beard trims and hot towel shaves.',
-  polish: 'Express manicures, with no water and nothing for the venue to clean up.',
-  studio: 'A photographer on site. Every guest gets a private gallery and a retouched favorite.',
-  mindful: 'Guided mindfulness on the main stage, between sessions or in a breakout room.',
-  sound: 'A crystal sound bath: thirty minutes with eyes closed and screens off.',
-  movement: 'Yoga, stretching or a strength class, with mats, music and setup included.',
-};
-
 /* Each station's color, sampled from its card art (the shared station data
    has the hair and nails tints the other way round). */
 const ART_FILL: Record<SponsorServiceId, string> = {
   reset: '#9EFAFF', glow: '#FEDC64', polish: '#F7BBFF', studio: '#9EFAFF',
   mindful: '#C7CBFB', sound: '#C7CBFB', movement: '#A9F0CC',
-};
-
-/* The most guests each station serves in a day (Will, 2026-11-20). His
-   numbers, not the pricing engine's ladder, and always "up to", never
-   "about". Group sessions count sessions, sized to the room. */
-const GUESTS: Record<SponsorServiceId, { count: string; note?: string }> = {
-  reset: { count: 'Up to 100 guests a day' },
-  glow: { count: 'Up to 80 guests a day' },
-  polish: { count: 'Up to 80 guests a day' },
-  studio: { count: 'Up to 100 guests a day' },
-  mindful: { count: 'Up to 3 sessions a day', note: 'Sized to the room' },
-  sound: { count: 'Up to 3 sessions a day', note: 'Sized to the room' },
-  movement: { count: 'Up to 3 sessions a day', note: 'Sized to the room' },
 };
 
 /* Sample prices, shown only in the staff preview and always labeled as
@@ -94,32 +76,6 @@ const PILLS: { id: SponsorServiceId; label: string; delay: number }[][] = [
   ],
 ];
 
-/* The hero photo: the rendering first, then TradeStation's branded lounge.
-   None of these appear again on the page. */
-const HERO_PHOTOS = [
-  { src: LOUNGE_RENDERING.src, alt: LOUNGE_RENDERING.alt, cap: 'A lounge built in one sponsor’s brand', fill: '#9EFAFF' },
-  { src: '/conference/tradestation/ts-event-26.jpg', alt: 'TradeStation’s Fresh Look lounge', cap: 'TradeStation’s Fresh Look lounge', fill: '#FEDC64' },
-  { src: '/conference/tradestation/ts-event-15.jpg', alt: 'A haircut in TradeStation’s branded lounge', cap: 'Haircuts in TradeStation’s brand', fill: '#F7BBFF' },
-  { src: '/conference/tradestation/ts-event-8.jpg', alt: 'TradeStation’s lounge floor seen from above', cap: 'The lounge floor, from above', fill: '#C7CBFB' },
-  { src: '/conference/tradestation/ts-event-51.jpg', alt: 'The Fresh Look sign at TradeStation’s lounge', cap: 'The Fresh Look sign', fill: '#A9F0CC' },
-];
-
-/* The gallery strip (Will, 2026-11-20): the stations at work, as the
-   website's "In the room" reel (HomeReels.vue). None of these photos appear
-   elsewhere on the deck. The first is from the AACSB Deans Conference itself
-   (Will's photo, Oct 19 2026): the lounge the University of Cincinnati
-   sponsored; it is portrait but shown wide, because a narrow card shrank
-   the lounge and its label covered the massage. `wide` cards take the 3:2
-   photos. */
-const GALLERY: GalleryPhoto[] = [
-  { img: '/aacsb/deans-lounge-massage.jpg', alt: 'Chair massage in the wellness lounge the University of Cincinnati sponsored at the AACSB Deans Conference', k: 'Chair massage', v: 'AACSB Deans Conference', wide: true, pos: 'center 58%' },
-  { img: '/conference/tradestation/ts-hair-2.jpg', alt: 'A stylist at TradeStation’s Fresh Look event', k: 'Haircuts', v: 'TradeStation’s Fresh Look', pos: 'center 25%' },
-  { img: '/crystal-sound-bath-rooftop.webp', alt: 'A sound bath on a rooftop', k: 'Sound bath', v: 'A group session on a rooftop', wide: true },
-  { img: '/conference/onepager/wh/booth-2.jpeg', alt: 'Chair massage at Workhuman Live 2026', k: 'Chair massage', v: 'Workhuman Live 2026', pos: 'center 35%' },
-  { img: '/ds-assets/gallery/headshots-studio.jpg', alt: 'A photographer reviewing headshots at an on-site studio', k: 'Headshots', v: 'A photo studio set up on site' },
-  { img: '/ds-assets/gallery/nails-station.jpg', alt: 'A manicure at a Shortcut nail station', k: 'Manicures', v: 'At a client’s office', pos: 'center 60%' },
-];
-
 /* The booking a guest makes, which is the sponsor's lead. Demo person. */
 const DEMO_FIELDS: [string, string][] = [
   ['Name', 'Maya Reyes'],
@@ -139,11 +95,6 @@ const GET = [
   { n: '04', fill: '#9EFAFF', dark: true, title: 'A lead for every visit',
     body: () => 'Every guest books with their name, title, company and email. You get the full list and a results report after the show.' },
 ];
-
-/* White client marks for the trust row. The website's white Tripadvisor
-   fills the owl's eyes, so it reads as a disc on navy; ours keeps them. */
-const markSrc = (file: string) =>
-  (file === 'tripadvisor' ? '/conference/onepager/logos/tripadvisor-on-navy.svg' : `/ds-assets/logos/${file}-white.svg`);
 
 /** "20,000+" → ["20,000", "+"], so the suffix can take the accent. */
 const splitFig = (fig: string): [string, string] => {

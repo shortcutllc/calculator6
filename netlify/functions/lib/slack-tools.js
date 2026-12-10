@@ -26,6 +26,7 @@ import { createGmailDraft } from './gmail-drafts.js';
 import { effectiveService } from './client-picks.js';
 import { STAFFING_TOOL_HANDLERS } from './staffing-tools.js';
 import { listEventRequests, getEventRequest } from './event-requests.js';
+import { getSiteContent } from './site-content.js';
 
 const PROPOSAL_BASE_URL = 'https://proposals.getshortcut.co/proposal';
 const PROPOSAL_SHORT_URL = 'https://proposals.getshortcut.co/p';
@@ -91,6 +92,8 @@ const TOOL_HANDLERS = {
   // New event requests from the website's quote form (lib/event-requests.js), read-only.
   list_event_requests: (params, supabase) => listEventRequests(params, supabase),
   get_event_request: (params, supabase) => getEventRequest(params, supabase),
+  // The site's copy, photos, bios, logos and design system (lib/site-content.js), read-only.
+  get_site_content: (params, supabase) => getSiteContent(params, supabase),
   // The rest of the /ops Staffing page (lib/staffing-tools.js): the board, the
   // likely-to-close flag, notes, texting Pros and their replies, Pro groups.
   ...Object.fromEntries(

@@ -11,7 +11,17 @@ import SponsorCallSheet from './SponsorCallSheet';
 import { Gate } from './SponsorGate';
 import { INK, BRAND_SHOTS, DEMO_LEADS, SizzleReel } from './sponsorUi';
 import { buildLoungeDemoLink } from '../../utils/demoSignupLink';
-import { LOUNGE_RENDERING, PROOF_GALLERY, PROOF_STATS } from './sponsorData';
+import {
+  LOUNGE_RENDERING,
+  PROOF_GALLERY,
+  PROOF_STATS,
+  PARTNER_ABOUT_LOGOS as ABOUT_LOGOS,
+  PARTNER_HOW_CARDS as HOW_CARDS,
+  PARTNER_STEPS as STEPS,
+  PARTNER_NEXT_STEPS as NEXT_STEPS,
+  whiteMarkSrc as markSrc,
+  type HowCard,
+} from './sponsorData';
 import NavLockup from '../sterling/ShortcutLockup';
 import { Sec } from '../sterling/swMotion';
 import { SPONSOR_SERVICES, serviceById, type SponsorServiceId } from '../../utils/sponsorPackages';
@@ -79,60 +89,12 @@ const SLOTS = ['10:00', '10:20', '10:40', '11:00', '11:20', '11:40'];
    its own hero photo gets the general caption. */
 const RENDERING_CAPTION = 'University of Cincinnati · AACSB Deans Conference 2026';
 
-/* White client marks for the About Shortcut card. The website's white
-   Tripadvisor fills the owl's eyes, so it reads as a disc on navy. */
-const ABOUT_LOGOS = ['draftkings', 'nfl', 'bcg', 'wix', 'tripadvisor', 'pwc', 'paramount', 'warner-bros', 'mtv'];
-const markSrc = (file: string) =>
-  (file === 'tripadvisor' ? '/conference/onepager/logos/tripadvisor-on-navy.svg' : `/ds-assets/logos/${file}-white.svg`);
-
-/* How it works (Will, 2026-11-20): About Shortcut first, then the four
-   steps, every card one shape with about two lines of copy. */
-type HowCard = { k: string; title: string; body: string; vis: 'logos' | 'photo' | 'invoice' | 'leads'; img?: string; cap?: string; pos?: string; fill?: string };
-const HOW_CARDS: HowCard[] = [
-  { k: 'About Shortcut', title: 'Trusted by 500+ companies', vis: 'logos',
-    body: 'One team for massage, headshots, beauty and group wellness across the US.' },
-  { k: '01', title: 'A turnkey, white‑labeled lounge', vis: 'photo',
-    img: '/conference/tradestation/ts-event-51.jpg', cap: 'TradeStation · Fresh Look activation',
-    body: 'The lounge, booking page, emails and uniforms all carry your sponsor’s brand.' },
-  { k: '02', title: 'You sell it and keep the margin', vis: 'invoice', fill: '#9EFAFF',
-    body: 'You set the price. We bill you only after your sponsor signs.' },
-  { k: '03', title: 'An activation attendees love', vis: 'photo',
-    img: '/conference/onepager/wh/booth-3.jpeg', cap: 'Workhuman Live 2026', pos: 'center 35%',
-    body: 'A free massage, haircut or headshot, with nothing for your team to run.' },
-  { k: '04', title: 'Guaranteed traffic and leads', vis: 'leads', fill: '#FEDC64',
-    body: 'Every visit gives your sponsor a name, title, company and email.' },
-];
-
 /* Each station's color, sampled from its card art (the shared station data
    has the hair and nails tints the other way round). */
 const ART_FILL: Record<SponsorServiceId, string> = {
   reset: '#9EFAFF', glow: '#FEDC64', polish: '#F7BBFF', studio: '#9EFAFF',
   mindful: '#C7CBFB', sound: '#C7CBFB', movement: '#A9F0CC',
 };
-
-/* Step by step: one attendee's visit, told in order, with the sponsor as
-   the host at every step and the list as the payoff. */
-const STEPS: { k: string; who: string; title: string; body: string; fill: string; dark?: boolean }[] = [
-  { k: 'Before the show', who: 'You and Shortcut', title: 'A custom proposal.', fill: '#9EFAFF',
-    body: 'We work with your sales team to design a package for your sponsors.' },
-  { k: 'Before the show', who: 'You', title: 'Sold at your price.', fill: '#FEDC64',
-    body: 'Your team offers it to sponsors. The sponsor sends us their logo and colors.' },
-  { k: 'Before the show', who: 'You', title: 'In every invite.', fill: '#F7BBFF',
-    body: 'The booking link goes into your conference emails and app.' },
-  { k: 'Before the show', who: 'Shortcut', title: 'Booked and reminded.', fill: '#C7CBFB',
-    body: 'Attendees pick their slot, and every confirmed appointment gets a custom reminder.' },
-  { k: 'At the show', who: 'Shortcut and the sponsor', title: 'Welcomed.', fill: '#FFCBA6',
-    body: 'A lounge in the sponsor’s colors, their team at the door, and a massage, blowout or headshot.' },
-  { k: 'After the show', who: 'Shortcut', title: 'Followed up.', fill: '#9EFAFF', dark: true,
-    body: 'The sponsor gets every name. You get a results report.' },
-];
-
-/* Next steps: a call, and what we do for the organizer's team after it. */
-const NEXT_STEPS = [
-  'We present to your team',
-  'We design the program with you',
-  'Your sales team gets everything it needs to sell it',
-];
 
 /** "100%" → ["100", "%"], so the suffix can take the accent. */
 const splitFig = (fig: string): [string, string] => {
