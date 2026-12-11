@@ -67,17 +67,29 @@ const COLOR = {
   art: '/Color Analysis Slider.png',
   tint: '#9EFAFF',
   back: 'A color analyst finds each person’s best shades and metals in ten minutes.',
-  remote: false,
 };
 
-type RailItem = { id: string; name: string; meta: string; art: string; tint: string; back: string; remote: boolean };
+/* No "On Zoom too" flag or "on Zoom" line on this page: every format here
+   is in person (Will, Dec 11 2026). The shared service text (the card backs
+   and the pop-outs, also on the Sequoia and menu pages) mentions Zoom in a
+   few lines; this page shows their in-person version instead. */
+const IN_PERSON: Record<string, string> = {
+  'A facilitator teaches simple tools for stress and focus, on site or on Zoom.': 'A facilitator teaches simple tools for stress and focus, on site.',
+  'A facilitator plays crystal singing bowls for the whole group, on site or on Zoom.': 'A facilitator plays crystal singing bowls for the whole group, on site.',
+  'In a conference room or on Zoom': 'In a conference room',
+  'In-person, virtual or hybrid': 'In person, on site',
+  'Guided sessions · in person or virtual': 'Guided sessions · in person',
+};
+const inPerson = (t: string) => IN_PERSON[t] ?? t;
+
+type RailItem = { id: string; name: string; meta: string; art: string; tint: string; back: string };
 
 function railItems(ids: string[]): RailItem[] {
   return ids.map((id): RailItem | null => {
     if (id === COLOR.id) return COLOR;
     const r = RAIL_SERVICES.find((s) => s.id === id);
     if (!r) return null;
-    return { id, name: r.name, meta: r.meta, art: `/conference/services/${r.art}`, tint: TINT[id], back: BACK[id] || '', remote: r.remote };
+    return { id, name: r.name, meta: r.meta, art: `/conference/services/${r.art}`, tint: TINT[id], back: inPerson(BACK[id] || '') };
   }).filter((x): x is RailItem => !!x);
 }
 
@@ -112,12 +124,12 @@ function toStation(it: RailItem): ModalStation | null {
   return {
     name: s.name, image: s.image, cropArt: !!s.cropArt, tint: it.tint, imagePos: s.imagePos,
     detail: {
-      group: it.remote ? 'On site or on Zoom' : 'On site',
+      group: 'On site',
       desc: s.desc,
       bring: s.bring.map((b) => [b.lead, b.rest] as [string, string]),
       colKind: s.columnKind,
-      items: s.items.map((x) => [x.lead || '', x.rest] as [string, string]),
-      metaFooter: s.metaFooter,
+      items: s.items.map((x) => [x.lead || '', inPerson(x.rest)] as [string, string]),
+      metaFooter: inPerson(s.metaFooter),
       photos: s.photos || [],
       galleryKeys: MENU_GALLERY_KEYS[it.id] || [],
     },
@@ -348,7 +360,6 @@ function Page({ page }: { page: ExperiencePage }) {
                 <span className="sc-rc-tile">
                   <span className="sc-rc-face">
                     <span className="sc-rc-img" style={{ backgroundColor: s.tint, backgroundImage: `url('${s.art}')` }} />
-                    {s.remote && <span className="bpp-flags"><span className="sc-rc-flag sc-rc-flag--remote">On Zoom too</span></span>}
                   </span>
                   <span className="sc-rc-face sc-rc-face--back" style={{ background: s.tint }}>
                     <span className="sc-rc-bk">{s.name}</span>
