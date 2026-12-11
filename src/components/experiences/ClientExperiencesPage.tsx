@@ -61,8 +61,6 @@ const PILLS: { label: string; react: string; emoji?: boolean; fill: string; dela
   ],
 ];
 
-const SLOTS = ['10:00', '10:10', '10:20', '10:30', '10:40', '10:50'];
-
 /* The gallery strip: no photo here appears anywhere else on the page. The
    clips are the getshortcut.co homepage's "In the room" reel (as on the
    Sequoia page); the photos are from the proposal gallery, captioned there
@@ -71,12 +69,12 @@ const reel = (slug: string, k: string, v: string, alt: string): GalleryPhoto =>
   ({ img: `/ds-assets/reels/${slug}.webp`, video: `${MEDIA}/${slug}.mp4`, k, v, alt });
 const GALLERY: GalleryPhoto[] = [
   reel('nails-warner-bros', 'Manicures', 'Warner Bros. Discovery, Miami', 'On-site manicures at Warner Bros. Discovery in Miami'),
-  { img: '/crystal-sound-bath-rooftop.webp', alt: 'A group sound bath on a rooftop', k: 'Sound bath', v: 'On a rooftop' },
   { img: `${GAL}/dance-cardio/1784746091990377.jpg`, alt: 'A Shortcut dance cardio class in a studio', k: 'Dance cardio', v: 'A group class', pos: 'center 25%' },
   reel('massage-bcg', 'Chair massage', 'BCG, Boston', 'Chair massage at BCG in Boston'),
   { img: `${GAL}/hair/1784325543659-edz1yh.jpg`, alt: 'A Shortcut stylist doing a client’s hair at BCG', k: 'Hair and beauty', v: 'BCG', pos: 'center 30%' },
   reel('facial-barstool', 'Facials', 'Barstool Sports, New York', 'Express facials at Barstool Sports in New York'),
   { img: `${GAL}/somatic-movement/1784746108373609.jpg`, alt: 'A group sound bath in a studio, with crystal bowls', k: 'Sound bath', v: 'In a studio', pos: 'center 55%' },
+  { img: `${GAL}/nails/1778731713263-lmns4e.jpeg`, alt: 'On-site manicures at Betterment', k: 'Manicures', v: 'Betterment' },
   { img: `${GAL}/massage/1778730425338-dhy6o2.jpg`, alt: 'The Shortcut massage team at Cencora', k: 'Massage team', v: 'Cencora', pos: 'center 55%' },
 ];
 
@@ -227,7 +225,6 @@ function FormatCard({ f }: { f: ExperienceFormat }) {
         <span className="spp-photo-cap">{f.photo.cap}</span>
       </div>
       <div className="spp-how-txt cxp-fc-txt">
-        <p className="spp-how-k">{f.kicker}</p>
         <h3 className="spp-how-h cxp-fc-h">{f.title}</h3>
         {f.intro && <p className="spp-how-p">{f.intro}</p>}
         <ul className="cxp-list">
@@ -393,55 +390,14 @@ function Page({ page }: { page: ExperiencePage }) {
               </div>
             </div>
 
-            {/* The booking an attendee makes, on a page in the client's name
-                (white label): a summit activation's 10-minute menu. */}
-            <div className="hpm-book">
-              <div className="hpm-book-card">
-                <div className="hpm-book-hd">
-                  <span className="spp-yourlogo">Client logo</span>
-                  <span className="hpm-book-sep" />
-                  <span className="spp-book-conf">JPMorgan Summit</span>
-                </div>
-                <div className="hpm-book-body">
-                  <div className="hb-panel hb-p1">
-                    <p className="hpm-bt">Pick your service</p>
-                    <div className="hpm-opts">
-                      <div className="hpm-opt hpm-opt--on">
-                        <span className="hpm-opt-txt"><span className="hpm-opt-name">Chair massage</span><span className="hpm-opt-sub">10 min</span></span>
-                        <span className="hb-radio"><i /></span>
-                      </div>
-                      <div className="hpm-opt">
-                        <span className="hpm-opt-txt"><span className="hpm-opt-name">Assisted stretch</span><span className="hpm-opt-sub">10 min · one on one</span></span>
-                        <span className="hpm-radio-off" />
-                      </div>
-                      <div className="hpm-opt">
-                        <span className="hpm-opt-txt"><span className="hpm-opt-name">Headshot refresh</span><span className="hpm-opt-sub">Touch-up and portrait</span></span>
-                        <span className="hpm-radio-off" />
-                      </div>
-                    </div>
-                  </div>
-                  <div className="hb-panel hb-p2">
-                    <p className="hpm-bt">Pick your time</p>
-                    <p className="spp-book-svc">Chair massage · 10 min</p>
-                    <div className="hpm-slots">
-                      {SLOTS.map((t) => <span key={t} className={`hpm-slot${t === '10:20' ? ' spp-slot-on' : ''}`}>{t}</span>)}
-                    </div>
-                    <span className="hpm-cta">Book Thursday 10:20</span>
-                  </div>
-                  <div className="hb-panel hb-p3">
-                    <span className="hb-check">
-                      <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
-                    </span>
-                    <p className="hpm-booked">You’re booked!</p>
-                    <p className="hpm-booked-meta">Chair massage · Thursday, 10:20 am<br />JPMorgan Summit</p>
-                  </div>
-                </div>
+            {/* The deck's title page: two photos side by side, the massage
+                and Kirsten's rooftop sound bath (Jaimie, Dec 11 2026). The
+                booking demo lives in next steps, card 3. */}
+            <div className="hpm-photo">
+              <div className="hpm-photo-frame">
+                <img src="/crystal-sound-bath-rooftop.webp" alt="A group sound bath with crystal bowls on a rooftop" className="spp-photo-img" style={{ objectPosition: '62% center' }} />
+                <span className="spp-photo-cap">A crystal sound bath on a rooftop</span>
               </div>
-            </div>
-
-            <div className="spp-conf">
-              <p className="spp-conf-k">{page.firstDate.k}</p>
-              <p className="spp-conf-t">{page.firstDate.t}</p>
             </div>
           </div>
         </div>
@@ -490,7 +446,7 @@ function Page({ page }: { page: ExperiencePage }) {
                   <p className="cxp-k-label">Her sessions in these formats</p>
                   <div className="bpp-dk-pills">
                     {page.kirstenSessions.map((s) => (
-                      <span key={s.n} className="bpp-dk-pill"><span className="cxp-k-n">{s.n}</span>{s.text}</span>
+                      <span key={s.n} className="bpp-dk-pill cxp-k-pill"><b>{page.formats.find((f) => f.n === s.n)?.title}</b><span>{s.text}</span></span>
                     ))}
                   </div>
                   <p className="cxp-k-rest">Shortcut Pros run everything else: headshots, hair, makeup, massage, nails and color analysis.</p>

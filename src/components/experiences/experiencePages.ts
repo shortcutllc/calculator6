@@ -22,9 +22,8 @@ export interface FormatItem {
 
 export interface ExperienceFormat {
   n: string;
+  /** Each card is its photo, title, intro and list, with no label line above the title (Jaimie, Dec 11 2026). */
   title: string;
-  /** The card's small label line: the number, who it's for, when it's pencilled in. */
-  kicker: string;
   intro?: string;
   items: FormatItem[];
   photo: { src: string; alt: string; cap: string; pos?: string };
@@ -47,10 +46,8 @@ export interface ExperiencePage {
   /** The teammate who sent the page: every call to action emails them. */
   sentFrom: { name: string; email: string };
   lead: string;
-  /** The hero's yellow card. */
-  firstDate: { k: string; t: string };
   formats: ExperienceFormat[];
-  /** Which sessions Kirsten leads, by format number. Absent: no Kirsten section. */
+  /** Which sessions Kirsten leads, by format number (her pills show that format's title). Absent: no Kirsten section. */
   kirstenSessions?: { n: string; text: string }[];
   /** The services rail, in order (ids from the rail list on the page). */
   services: string[];
@@ -69,10 +66,9 @@ export const EXPERIENCE_PAGES: ExperiencePage[] = [
     logo: '/experiences/jpmorgan-logo-dark.png',
     sentFrom: { name: 'Jaimie', email: 'jaimie@getshortcut.co' },
     lead: 'A few ready-to-run ideas for JPMorgan, from programs for the next generation to formats the events team can book in any office, countrywide. Every format below is built from services Shortcut already delivers on-site.',
-    firstDate: { k: 'Start with one date', t: 'The Fort Lauderdale conference in March' },
     formats: [
       {
-        n: '01', title: 'The Next Generation', kicker: 'Format 01',
+        n: '01', title: 'The Next Generation',
         intro: 'For the next generation stepping into internships, first roles, and public life.',
         items: [
           { text: 'First professional headshot for profiles and applications' },
@@ -83,7 +79,7 @@ export const EXPERIENCE_PAGES: ExperiencePage[] = [
         photo: { src: '/experiences/headshots-bcg.jpg', alt: 'A Shortcut photographer taking a woman’s headshot by an office window', cap: 'Headshots at BCG', pos: '68% 32%' },
       },
       {
-        n: '02', title: 'The Leadership Reset', kicker: 'Format 02 · Fort Lauderdale March Conference',
+        n: '02', title: 'The Leadership Reset',
         // Color analysis leads this format (Will, 2026-12-11): its photo and
         // its line come first. The photo is the proposal gallery's color
         // analysis image, which is AI-generated (no real person), so its
@@ -99,7 +95,7 @@ export const EXPERIENCE_PAGES: ExperiencePage[] = [
       // Dec 11 2026): the JPMorgan Summit in 10-minute blocks between
       // sessions, then Shortcut Anywhere, with no New Jersey date.
       {
-        n: '03', title: 'JPMorgan Summit', kicker: 'Format 03 · Between speaker sessions',
+        n: '03', title: 'JPMorgan Summit',
         intro: 'A drop-in refresh that fits inside a meeting day, not around it. Set up in a side room, open between sessions.',
         items: [
           { text: 'Chair massage and assisted stretch, in 10-minute blocks' },
@@ -110,7 +106,7 @@ export const EXPERIENCE_PAGES: ExperiencePage[] = [
         photo: { src: `${GAL}/massage/1778730995486-9l9d6z.jpeg`, alt: 'A Shortcut therapist giving a chair massage', cap: 'Chair massage at Workhuman Live', pos: 'center 40%' },
       },
       {
-        n: '04', title: 'Shortcut Anywhere', kicker: 'Format 04 · Any office, countrywide',
+        n: '04', title: 'Shortcut Anywhere',
         intro: 'For the JPMorgan events team, in any office. Pick a format, pick a date, we run it the same way everywhere.',
         items: [
           { text: 'Office wellness days: massage, nails, hair and facials' },
