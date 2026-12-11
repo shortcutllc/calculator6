@@ -29,14 +29,6 @@ export interface ExperienceFormat {
   photo: { src: string; alt: string; cap: string; pos?: string };
 }
 
-/** "How we'll work with <client>": the Sequoia page's three step cards. */
-export interface WorkStep {
-  title: string;
-  body: string;
-  fill: string;
-  vis: 'dates' | 'plan' | 'book';
-}
-
 export interface ExperiencePage {
   slug: string;
   /** The client as it reads in a sentence ("Prepared for JPMorgan"). */
@@ -51,9 +43,6 @@ export interface ExperiencePage {
   kirstenSessions?: { n: string; text: string }[];
   /** The services rail, in order (ids from the rail list on the page). */
   services: string[];
-  /** The dates panel on step 1: [when, what]. */
-  dates: [string, string][];
-  steps: WorkStep[];
 }
 
 export const EXPERIENCE_PAGES: ExperiencePage[] = [
@@ -74,12 +63,12 @@ export const EXPERIENCE_PAGES: ExperiencePage[] = [
           { text: 'First professional headshot for profiles and applications' },
           { text: 'Hair styling and natural makeup, camera-ready' },
           { text: 'Color analysis: the colors that work for interviews and photos' },
-          { text: 'Optional reset with Kirsten: breathwork and sound to settle nerves', kirsten: true },
         ],
         photo: { src: '/experiences/headshots-bcg.jpg', alt: 'A Shortcut photographer taking a woman’s headshot by an office window', cap: 'Headshots at BCG', pos: '68% 32%' },
       },
       {
-        n: '02', title: 'The Leadership Reset',
+        n: '02', title: 'The Senior Leadership Conference',
+        intro: 'Fort Lauderdale Conference March 2027',
         // Color analysis leads this format (Will, 2026-12-11): its photo and
         // its line come first. The photo is the proposal gallery's color
         // analysis image, which is AI-generated (no real person), so its
@@ -101,9 +90,8 @@ export const EXPERIENCE_PAGES: ExperiencePage[] = [
           { text: 'Chair massage and assisted stretch, in 10-minute blocks' },
           { text: 'Headshot refresh: hair and makeup touch-ups, then a new portrait' },
           { text: 'Short sound and breath reset with Kirsten to restart the afternoon', kirsten: true },
-          { text: 'No sign-up needed to browse, with appointments for headshots' },
         ],
-        photo: { src: `${GAL}/massage/1778730995486-9l9d6z.jpeg`, alt: 'A Shortcut therapist giving a chair massage', cap: 'Chair massage at Workhuman Live', pos: 'center 40%' },
+        photo: { src: '/experiences/massage-bcg-window.jpg', alt: 'A Shortcut massage therapist giving a table massage by a window with the Empire State Building behind', cap: 'Table massage at BCG', pos: 'center 16%' },
       },
       {
         n: '04', title: 'Shortcut Anywhere',
@@ -119,24 +107,11 @@ export const EXPERIENCE_PAGES: ExperiencePage[] = [
       },
     ],
     kirstenSessions: [
-      { n: '01', text: 'Breathwork and sound reset' },
       { n: '02', text: 'Cardio movement and sound bath' },
       { n: '03', text: 'Sound and breath reset to restart the afternoon' },
     ],
-    services: ['headshots', 'hair', 'color-analysis', 'massage', 'assisted-stretch', 'nails', 'facials', 'sound-bath', 'dance-cardio', 'mindfulness'],
-    dates: [
-      ['March · Fort Lauderdale', 'The Leadership Reset'],
-      ['At every JPMorgan summit', 'JPMorgan Summit'],
-      ['Any office, any date', 'Shortcut Anywhere'],
-    ],
-    steps: [
-      { title: 'You pick a format and a date', fill: '#C7CBFB', vis: 'dates',
-        body: 'Start with one date, like the Fort Lauderdale conference in March. Every format also runs in any JPMorgan office.' },
-      { title: 'We plan it with your events team', fill: '#FEDC64', vis: 'plan',
-        body: 'Everything is discreet and white-label ready for client settings.' },
-      { title: 'Your people book a time', fill: '#9EFAFF', vis: 'book',
-        body: 'Shortcut manages the bookings for you, and you can watch the times fill. On the day we bring the Pros, equipment and supplies, set up in the room you give us and clear out after.' },
-    ],
+    // Sound bath, color analysis, headshots and massage lead (Jaimie, Dec 11 2026).
+    services: ['sound-bath', 'color-analysis', 'headshots', 'massage', 'hair', 'assisted-stretch', 'nails', 'facials', 'dance-cardio', 'mindfulness'],
   },
 ];
 

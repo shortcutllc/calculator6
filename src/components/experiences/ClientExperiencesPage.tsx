@@ -3,14 +3,13 @@ import { createPortal } from 'react-dom';
 import { useParams } from 'react-router-dom';
 import { MENU_SERVICES, MENU_GALLERY_KEYS } from '../../utils/menuServices';
 import StationModal, { useGalleryByKey, type ModalStation } from '../sponsor/StationModal';
-import GalleryStrip, { type GalleryPhoto } from '../sponsor/GalleryStrip';
 import { BACK } from '../broker/brokerServices';
 import NavLockup from '../sterling/ShortcutLockup';
 import { Sec } from '../sterling/swMotion';
 import { RAIL_SERVICES, TINT } from '../sterling/sterlingData';
 import { FACILITATOR_KIRSTEN, SERVICE_CONTENT } from '../proposal/sections/serviceContent';
 import { SERVICE_DESC } from '../proposal/data';
-import { experiencePageBySlug, type ExperiencePage, type ExperienceFormat, type WorkStep } from './experiencePages';
+import { experiencePageBySlug, type ExperiencePage, type ExperienceFormat } from './experiencePages';
 import '../../styles/proposal-refresh.css';
 import '../sterling/sterling-partner.css';
 import '../sterling/sterling-sections.css';
@@ -24,26 +23,26 @@ import '../../styles/client-experiences.css';
 
    Built from the Sequoia partner page (BrokerPartnerPage.tsx), part for
    part, and vetted against it section by section (Will, 2026-12-11): the
-   `.sp .spp .bpp` root, nav with the client's logo pill, the hero module,
-   the "What you get" card (`.spp-how-card`) for the formats, the DraftKings
-   proof block for Kirsten, the flip-card services rail and its pop-out,
-   the gallery strip, the next-steps cards and the footer panel. The
-   homepage's "what sets Shortcut apart" section was taken out (Will,
-   2026-12-11); booking lives in the third step card instead. client-experiences.css adds only
-   the format cards' grid and list, and the Kirsten variant of the proof
-   block.
+   `.sp .spp .bpp` root, nav with the client's logo pill, the hero's copy
+   and service pills, the "What you get" card (`.spp-how-card`) for the
+   formats, the DraftKings proof block for Kirsten, the flip-card services
+   rail and its pop-out, and the footer panel. client-experiences.css adds
+   only the format cards' grid and list, and the Kirsten variant of the
+   proof block.
+
+   Jaimie's notes (Dec 11 2026) took out the hero's photos and call link,
+   the homepage's "what sets Shortcut apart" section, the gallery and the
+   next steps: the page is the pitch and the menu, and the nav's "Book a
+   call" is the one call to action.
 
    The order follows the reader: what this is (hero), what they can book
    (the formats), who leads the movement and sound sessions (Kirsten, her
    own section, right after the formats that mark her sessions with her
-   photo), every service in those formats (the rail, where color analysis
-   sits with the others), what a day looks like, then how we'll work
-   together, booking included. Kirsten and color analysis are never paired:
-   one is a person, one is a service (Will, 2026-12-11).
+   photo), then every service in those formats (the rail, led by sound
+   bath, color analysis, headshots and massage). Kirsten and color analysis
+   are never paired: one is a person, one is a service (Will, 2026-12-11).
    ───────────────────────────────────────────── */
 
-const GAL = 'https://oxigtmlqqfbhzekpdalt.supabase.co/storage/v1/object/public/proposal-gallery';
-const MEDIA = 'https://oxigtmlqqfbhzekpdalt.supabase.co/storage/v1/object/public/site-media/reels';
 
 /* The hero's service pills: the deck's services, each its own color (no two
    alike side by side), with the homepage hero's hover reaction. */
@@ -61,26 +60,6 @@ const PILLS: { label: string; react: string; emoji?: boolean; fill: string; dela
   ],
 ];
 
-/* The gallery strip: no photo here appears anywhere else on the page. The
-   clips are the getshortcut.co homepage's "In the room" reel (as on the
-   Sequoia page); the photos are from the proposal gallery, captioned there
-   with the client. */
-const reel = (slug: string, k: string, v: string, alt: string): GalleryPhoto =>
-  ({ img: `/ds-assets/reels/${slug}.webp`, video: `${MEDIA}/${slug}.mp4`, k, v, alt });
-const GALLERY: GalleryPhoto[] = [
-  reel('nails-warner-bros', 'Manicures', 'Warner Bros. Discovery, Miami', 'On-site manicures at Warner Bros. Discovery in Miami'),
-  { img: `${GAL}/dance-cardio/1784746091990377.jpg`, alt: 'A Shortcut dance cardio class in a studio', k: 'Dance cardio', v: 'A group class', pos: 'center 25%' },
-  reel('massage-bcg', 'Chair massage', 'BCG, Boston', 'Chair massage at BCG in Boston'),
-  { img: `${GAL}/hair/1784325543659-edz1yh.jpg`, alt: 'A Shortcut stylist doing a client’s hair at BCG', k: 'Hair and beauty', v: 'BCG', pos: 'center 30%' },
-  reel('facial-barstool', 'Facials', 'Barstool Sports, New York', 'Express facials at Barstool Sports in New York'),
-  { img: `${GAL}/somatic-movement/1784746108373609.jpg`, alt: 'A group sound bath in a studio, with crystal bowls', k: 'Sound bath', v: 'In a studio', pos: 'center 55%' },
-  { img: `${GAL}/nails/1778731713263-lmns4e.jpeg`, alt: 'On-site manicures at Betterment', k: 'Manicures', v: 'Betterment' },
-  { img: `${GAL}/massage/1778730425338-dhy6o2.jpg`, alt: 'The Shortcut massage team at Cencora', k: 'Massage team', v: 'Cencora', pos: 'center 55%' },
-];
-
-/* Color analysis isn't on the menu page, so its rail card and pop-out come
-   from the proposal content (serviceContent.ts), the same copy a proposal
-   shows; its card art is the proposal's slider card. */
 const COLOR = {
   id: 'color-analysis',
   name: 'Color analysis',
@@ -244,98 +223,6 @@ function FormatCard({ f }: { f: ExperienceFormat }) {
 
 /* The white panel on each step card (the Sequoia page's WorkVisual).
    Illustrations only, hidden from screen readers. */
-function StepVisual({ vis, page }: { vis: WorkStep['vis']; page: ExperiencePage }) {
-  if (vis === 'dates') {
-    return (
-      <div className="bpp-wt-panel" aria-hidden="true">
-        <div className="bpp-wt-yr-top"><span className="bpp-wt-inv-t">Start with one date</span><span className="bpp-wt-chip">Pencilled in</span></div>
-        {page.dates.map(([when, what], i) => (
-          <div key={when} className="bpp-wt-yr-row">
-            <span className="bpp-wt-dot" style={{ background: i < page.dates.length - 1 ? '#FF5050' : '#003756' }} />
-            <span><span className="bpp-wt-yr-what">{when}</span><span className="bpp-wt-yr-when">{what}</span></span>
-          </div>
-        ))}
-      </div>
-    );
-  }
-  if (vis === 'plan') {
-    return (
-      <div className="bpp-wt-panel" aria-hidden="true">
-        <div className="bpp-wt-mail-row"><span className="bpp-wt-mail-k">From</span><img src={page.logo} alt="" className="bpp-wt-mail-logo" /></div>
-        <div className="bpp-wt-mail-row"><span className="bpp-wt-mail-k">To</span>Shortcut</div>
-        <p className="bpp-wt-mail-subj">Our Fort Lauderdale conference</p>
-        <span className="bpp-wt-bar" /><span className="bpp-wt-bar bpp-wt-bar--short" />
-        <div className="bpp-wt-reply">
-          <span className="bpp-wt-mark"><img src="/ds-assets/brand/shortcut-symbol-coral.svg" alt="" /></span>
-          <span>
-            <span className="bpp-wt-reply-hd"><b>Shortcut</b><span>Reply</span></span>
-            <span className="bpp-wt-reply-b">We’ll set up in the side room you give us and clear out after.</span>
-          </span>
-        </div>
-      </div>
-    );
-  }
-  return <BookingPanel />;
-}
-
-/* Booking, from the employer's side: the live sign-up view for one session,
-   filling up as people book (the hero's card shows the attendee's side).
-   Names drop in one by one while the count, percentage and bar rise with
-   each booking; it holds on the full view, then starts again. It runs only
-   while the card is on screen, and shows the full view, still, when the
-   reader prefers reduced motion. */
-const BOOKERS: [string, string, string, string][] = [
-  ['MR', 'Maya R.', '10:00', '#9EFAFF'],
-  ['DK', 'Devon K.', '10:10', '#FEDC64'],
-  ['PS', 'Priya S.', '10:20', '#F7BBFF'],
-];
-const SEATS = 40;
-const BOOKED_BEFORE = 25;
-/** One beat per step: 0 = no new names yet, 1 to 3 = that many names in; then a hold. */
-const BEATS = [0, 1, 2, 3, 3, 3, 3];
-
-function BookingPanel() {
-  const ref = useRef<HTMLDivElement>(null);
-  const reduced = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const [beat, setBeat] = useState(reduced ? BEATS.length - 1 : 0);
-  const [seen, setSeen] = useState(false);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || reduced) return;
-    const io = new IntersectionObserver(([e]) => setSeen(e.isIntersecting), { threshold: 0.4 });
-    io.observe(el);
-    return () => io.disconnect();
-  }, [reduced]);
-
-  useEffect(() => {
-    if (!seen || reduced) return;
-    const t = window.setInterval(() => setBeat((b) => (b + 1) % BEATS.length), 1100);
-    return () => window.clearInterval(t);
-  }, [seen, reduced]);
-
-  const shown = BEATS[beat];
-  const booked = BOOKED_BEFORE + shown;
-  const pct = Math.round((booked / SEATS) * 100);
-  /** The row that booked on this beat (it glows for the beat), or -1. */
-  const newest = beat > 0 && BEATS[beat] !== BEATS[beat - 1] ? shown - 1 : -1;
-  return (
-    <div className="bpp-wt-panel" aria-hidden="true" ref={ref}>
-      <div className="bpp-wt-yr-top"><span className="bpp-wt-inv-t">JPMorgan Summit</span><span className="bpp-wt-chip cxp-live"><i className="cxp-live-dot" />Live</span></div>
-      <div className="cxp-bk-stat"><span className="cxp-bk-n"><b key={booked} className="cxp-bk-tick">{booked}</b> <span>of {SEATS} booked</span></span><span className="cxp-bk-p">{pct}%</span></div>
-      <div className="cxp-bk-bar"><i style={{ width: `${pct}%` }} /></div>
-      {BOOKERS.map(([ini, name, time, av], i) => (
-        <div key={ini} className={`cxp-bk-row${i < shown ? ' is-on' : ''}${i === newest ? ' is-new' : ''}`}>
-          <span className="cxp-bk-av" style={{ background: av }}>{ini}</span>
-          <span className="cxp-bk-name">{name}</span>
-          <span className="cxp-bk-time">{time}</span>
-        </div>
-      ))}
-      <p className="cxp-bk-foot">Chair massage · {SEATS - booked} times still open</p>
-    </div>
-  );
-}
-
 function Page({ page }: { page: ExperiencePage }) {
   const [openIdx, setOpenIdx] = useState<number | null>(null);
   const gallery = useGalleryByKey();
@@ -363,7 +250,6 @@ function Page({ page }: { page: ExperiencePage }) {
               <p className="sw-lead sw-in-rise spp-hero-lead">{page.lead}</p>
               <div className="sw-in-rise sp-hero-ctas">
                 <a className="sw-btn sw-btn--coral" href="#formats">See the experiences</a>
-                <a className="sp-hero-talk" href={mailto(page)}>Book a call with {page.sentFrom.name}</a>
               </div>
             </div>
             <div className="hb-pile" aria-label="Services">
@@ -382,24 +268,6 @@ function Page({ page }: { page: ExperiencePage }) {
             </div>
           </div>
 
-          <div className="hpm sw-in-rise">
-            <div className="hpm-photo">
-              <div className="hpm-photo-frame">
-                <img src="/experiences/massage-bcg-window.jpg" alt="A Shortcut massage therapist giving a table massage in a high-rise office" className="spp-photo-img" style={{ objectPosition: 'center 62%' }} />
-                <span className="spp-photo-cap">Table massage at BCG</span>
-              </div>
-            </div>
-
-            {/* The deck's title page: two photos side by side, the massage
-                and Kirsten's rooftop sound bath (Jaimie, Dec 11 2026). The
-                booking demo lives in next steps, card 3. */}
-            <div className="hpm-photo">
-              <div className="hpm-photo-frame">
-                <img src="/crystal-sound-bath-rooftop.webp" alt="A group sound bath with crystal bowls on a rooftop" className="spp-photo-img" style={{ objectPosition: '62% center' }} />
-                <span className="spp-photo-cap">A crystal sound bath on a rooftop</span>
-              </div>
-            </div>
-          </div>
         </div>
       </Sec>
 
@@ -501,37 +369,11 @@ function Page({ page }: { page: ExperiencePage }) {
         </div>
       </Sec>
 
-      {/* ══════════ GALLERY (the sponsor deck's strip) ══════════ */}
-      <Sec id="gallery" className="sw-sec--lap sw-sec--navy bpp-gallery" label="Gallery">
+      {/* ══════════ FOOTER (the Sequoia page's closing panel) ══════════
+          The gallery and the next steps were taken out (Jaimie, Dec 11
+          2026); the footer keeps its own short white band to end the page. */}
+      <Sec id="end" className="sw-sec--lap sp-next spp-next cxp-end" label="Footer">
         <div className="sw-wrap">
-          <div className="sw-head sw-head--center">
-            <p className="sw-kicker sw-in-fade">In the room</p>
-            <h2 className="sw-h2 sw-in-rise">What a wellness day<br /><span className="sp-aqua">looks like.</span></h2>
-          </div>
-        </div>
-        <GalleryStrip photos={GALLERY} />
-      </Sec>
-
-      {/* ══════════ NEXT STEPS + FOOTER (the Sequoia page's) ══════════ */}
-      <Sec id="next" className="sw-sec--lap sp-next spp-next" label="Next steps">
-        <div className="sw-wrap">
-          <div className="sw-head">
-            <p className="sw-kicker sw-in-fade">Next steps</p>
-            <h2 className="sw-h2 sw-in-rise">How we’ll work <span className="sp-coral">with {page.client}.</span></h2>
-          </div>
-          <ol className="bpp-wt">
-            {page.steps.map((w, i) => (
-              <li key={w.title} className="bpp-wt-card sw-in-rise" style={{ background: w.fill, animationDelay: `${0.06 * (i + 1)}s` }}>
-                <span className="bpp-wt-n">{i + 1}</span>
-                <StepVisual vis={w.vis} page={page} />
-                <div>
-                  <h3 className="bpp-wt-h">{w.title}</h3>
-                  <p className="bpp-wt-p">{w.body}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-          <div className="bpp-wt-cta sw-in-rise"><a className="sw-btn sw-btn--coral" href={mailto(page)}>Book a call with {page.sentFrom.name}</a></div>
           <div className="sw-footer-panel spp-foot">
             <div className="sp-foot-l">
               <img src="/conference/shortcut-logo-white.svg" alt="Shortcut" className="sp-foot-logo" />
