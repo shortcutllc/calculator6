@@ -26,6 +26,7 @@ export interface ExperienceFormat {
   title: string;
   intro?: string;
   items: FormatItem[];
+  /** cap: the photo's label, the service only, never a client's name (Will, Dec 11 2026). */
   photo: { src: string; alt: string; cap: string; pos?: string };
 }
 
@@ -64,7 +65,7 @@ export const EXPERIENCE_PAGES: ExperiencePage[] = [
           { text: 'Hair styling and natural makeup, camera-ready' },
           { text: 'Color analysis: the colors that work for interviews and photos' },
         ],
-        photo: { src: '/experiences/headshots-bcg.jpg', alt: 'A Shortcut photographer taking a woman’s headshot by an office window', cap: 'Headshots at BCG', pos: '68% 32%' },
+        photo: { src: '/experiences/headshots-window.jpg', alt: 'A Shortcut photographer taking a woman’s headshot by an office window', cap: 'Headshots', pos: '68% 32%' },
       },
       {
         n: '02', title: 'The Senior Leadership Conference',
@@ -91,7 +92,7 @@ export const EXPERIENCE_PAGES: ExperiencePage[] = [
           { text: 'Headshot refresh: hair and makeup touch-ups, then a new portrait' },
           { text: 'Short sound and breath reset with Kirsten to restart the afternoon', kirsten: true },
         ],
-        photo: { src: '/experiences/massage-bcg-window.jpg', alt: 'A Shortcut massage therapist giving a table massage by a window with the Empire State Building behind', cap: 'Table massage at BCG', pos: 'center 16%' },
+        photo: { src: '/experiences/massage-window.jpg', alt: 'A Shortcut massage therapist giving a table massage by a window with the Empire State Building behind', cap: 'Table massage', pos: 'center 16%' },
       },
       {
         n: '04', title: 'Shortcut Anywhere',
@@ -103,7 +104,7 @@ export const EXPERIENCE_PAGES: ExperiencePage[] = [
           { text: 'Headshot days for whole teams, new hires and leadership' },
           { text: 'Mind & Body classes, in person or hybrid' },
         ],
-        photo: { src: `${GAL}/hair/1778732221581-m9dy8h-poster.jpg`, alt: 'A haircut with a Shortcut stylist at Schrödinger', cap: 'Haircuts at Schrödinger', pos: 'center 30%' },
+        photo: { src: `${GAL}/hair/1778732221581-m9dy8h-poster.jpg`, alt: 'A haircut with a Shortcut stylist in an office', cap: 'Haircuts', pos: 'center 30%' },
       },
     ],
     kirstenSessions: [
