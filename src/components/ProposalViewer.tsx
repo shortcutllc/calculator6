@@ -252,7 +252,7 @@ const getServiceImagePath = (serviceType: string): string => {
     case 'nails':
       return '/Nails Slider.png';
     case 'makeup':
-      return '/Facials Slider.png'; // Using facials image as fallback for makeup
+      return '/Makeup Slider.png';
     case 'headshot':
     case 'headshots':
       return '/Headshot Slider.png';

@@ -208,6 +208,7 @@ export const SERVICE_IMAGE_PATH: Record<string, string> = {
   headshots: '/Headshot Slider.png',
   facial: '/Facials Slider.png',
   facials: '/Facials Slider.png',
+  makeup: '/Makeup Slider.png',
   hair: '/Hair Slider.png',
   // The Coordinator's Beard Trim photo, cut out onto the Hair card's yellow.
   'beard-trim': '/Beard Trim Slider.png',
