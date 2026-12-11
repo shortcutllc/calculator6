@@ -42,14 +42,29 @@
 .spp.cxp .cxp-k-rest { margin: 0; padding-top: 22px; border-top: 1px solid rgba(255, 255, 255, .18); font-size: 15px; line-height: 1.5; font-weight: 600; color: #fff; }
 
 /* ── Step 3's panel: the live sign-up view (booking, the employer's side) ── */
-.spp.cxp .cxp-live { background: #A9F0CC; }
+.spp.cxp .cxp-live { background: #A9F0CC; gap: 6px; }
+.spp.cxp .cxp-live-dot { width: 6px; height: 6px; border-radius: 9999px; background: #1E9E6A; animation: cxp-pulse 1.6s ease-in-out infinite; }
 .spp.cxp .cxp-bk-stat { display: flex; align-items: baseline; justify-content: space-between; padding-top: 4px; }
 .spp.cxp .cxp-bk-n { font-size: 22px; font-weight: 800; letter-spacing: -.02em; color: #003756; }
 .spp.cxp .cxp-bk-n span { font-size: 13px; font-weight: 600; letter-spacing: 0; color: #45596A; }
 .spp.cxp .cxp-bk-p { font-size: 13px; font-weight: 800; color: #003756; }
-.spp.cxp .cxp-bk-bar { height: 6px; border-radius: 9999px; background: #EDF2F1; margin: 8px 0 6px; overflow: hidden; }
-.spp.cxp .cxp-bk-bar i { display: block; width: 70%; height: 100%; border-radius: 9999px; background: #018EA2; }
-.spp.cxp .cxp-bk-row { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-top: 1px solid rgba(0, 55, 86, .1); }
+/* flex: none, or the panel's flex column squeezes the bar to 0px. */
+.spp.cxp .cxp-bk-bar { flex: none; height: 6px; border-radius: 9999px; background: #EDF2F1; margin: 8px 0 6px; overflow: hidden; }
+.spp.cxp .cxp-bk-bar i { display: block; height: 100%; border-radius: 9999px; background: #018EA2; transition: width .6s cubic-bezier(.22, 1, .36, 1); }
+.spp.cxp .cxp-bk-row {
+  display: flex; align-items: center; gap: 10px; padding: 7px 8px; margin: 0 -8px; border-radius: 10px; border-top: 1px solid rgba(0, 55, 86, .1);
+  opacity: 0; transform: translateY(8px); transition: opacity .45s ease, transform .55s cubic-bezier(.22, 1, .36, 1), background-color .8s ease;
+}
+.spp.cxp .cxp-bk-row.is-on { opacity: 1; transform: none; }
+/* The name that just booked glows aqua for a beat. */
+.spp.cxp .cxp-bk-row.is-new { background-color: rgba(158, 250, 255, .45); }
+.spp.cxp .cxp-bk-tick { font-weight: inherit; display: inline-block; animation: cxp-tick .45s cubic-bezier(.34, 1.56, .64, 1); }
+@keyframes cxp-tick { from { transform: translateY(6px); opacity: .2; } to { transform: none; opacity: 1; } }
+@keyframes cxp-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) {
+  .spp.cxp .cxp-bk-row, .spp.cxp .cxp-bk-bar i { transition: none; }
+  .spp.cxp .cxp-bk-tick, .spp.cxp .cxp-live-dot { animation: none; }
+}
 .spp.cxp .cxp-bk-av { width: 26px; height: 26px; flex: none; border-radius: 9999px; display: inline-flex; align-items: center; justify-content: center; font-size: 10.5px; font-weight: 800; color: #003756; }
 .spp.cxp .cxp-bk-name { flex: 1; font-size: 13.5px; font-weight: 700; color: #003756; }
 .spp.cxp .cxp-bk-time { font-size: 12.5px; font-weight: 700; color: #45596A; }

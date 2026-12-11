@@ -278,21 +278,63 @@ function StepVisual({ vis, page }: { vis: WorkStep['vis']; page: ExperiencePage 
       </div>
     );
   }
-  /* Booking, from the employer's side: the live sign-up view for one
-     session, filling up (the hero's card shows the attendee's side). */
+  return <BookingPanel />;
+}
+
+/* Booking, from the employer's side: the live sign-up view for one session,
+   filling up as people book (the hero's card shows the attendee's side).
+   Names drop in one by one while the count, percentage and bar rise with
+   each booking; it holds on the full view, then starts again. It runs only
+   while the card is on screen, and shows the full view, still, when the
+   reader prefers reduced motion. */
+const BOOKERS: [string, string, string, string][] = [
+  ['MR', 'Maya R.', '10:00', '#9EFAFF'],
+  ['DK', 'Devon K.', '10:10', '#FEDC64'],
+  ['PS', 'Priya S.', '10:20', '#F7BBFF'],
+];
+const SEATS = 40;
+const BOOKED_BEFORE = 25;
+/** One beat per step: 0 = no new names yet, 1 to 3 = that many names in; then a hold. */
+const BEATS = [0, 1, 2, 3, 3, 3, 3];
+
+function BookingPanel() {
+  const ref = useRef<HTMLDivElement>(null);
+  const reduced = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const [beat, setBeat] = useState(reduced ? BEATS.length - 1 : 0);
+  const [seen, setSeen] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || reduced) return;
+    const io = new IntersectionObserver(([e]) => setSeen(e.isIntersecting), { threshold: 0.4 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [reduced]);
+
+  useEffect(() => {
+    if (!seen || reduced) return;
+    const t = window.setInterval(() => setBeat((b) => (b + 1) % BEATS.length), 1100);
+    return () => window.clearInterval(t);
+  }, [seen, reduced]);
+
+  const shown = BEATS[beat];
+  const booked = BOOKED_BEFORE + shown;
+  const pct = Math.round((booked / SEATS) * 100);
+  /** The row that booked on this beat (it glows for the beat), or -1. */
+  const newest = beat > 0 && BEATS[beat] !== BEATS[beat - 1] ? shown - 1 : -1;
   return (
-    <div className="bpp-wt-panel" aria-hidden="true">
-      <div className="bpp-wt-yr-top"><span className="bpp-wt-inv-t">JPM Summit · Chair massage</span><span className="bpp-wt-chip cxp-live">Live</span></div>
-      <div className="cxp-bk-stat"><span className="cxp-bk-n">28 <span>of 40 booked</span></span><span className="cxp-bk-p">70%</span></div>
-      <div className="cxp-bk-bar"><i /></div>
-      {[['MR', 'Maya R.', '10:00', '#9EFAFF'], ['DK', 'Devon K.', '10:10', '#FEDC64'], ['PS', 'Priya S.', '10:20', '#F7BBFF']].map(([ini, name, time, av]) => (
-        <div key={ini} className="cxp-bk-row">
+    <div className="bpp-wt-panel" aria-hidden="true" ref={ref}>
+      <div className="bpp-wt-yr-top"><span className="bpp-wt-inv-t">JPM Summit · Chair massage</span><span className="bpp-wt-chip cxp-live"><i className="cxp-live-dot" />Live</span></div>
+      <div className="cxp-bk-stat"><span className="cxp-bk-n"><b key={booked} className="cxp-bk-tick">{booked}</b> <span>of {SEATS} booked</span></span><span className="cxp-bk-p">{pct}%</span></div>
+      <div className="cxp-bk-bar"><i style={{ width: `${pct}%` }} /></div>
+      {BOOKERS.map(([ini, name, time, av], i) => (
+        <div key={ini} className={`cxp-bk-row${i < shown ? ' is-on' : ''}${i === newest ? ' is-new' : ''}`}>
           <span className="cxp-bk-av" style={{ background: av }}>{ini}</span>
           <span className="cxp-bk-name">{name}</span>
           <span className="cxp-bk-time">{time}</span>
         </div>
       ))}
-      <p className="cxp-bk-foot">12 times still open</p>
+      <p className="cxp-bk-foot">{SEATS - booked} times still open</p>
     </div>
   );
 }
