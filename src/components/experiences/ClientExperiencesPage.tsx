@@ -266,7 +266,7 @@ function StepVisual({ vis, page }: { vis: WorkStep['vis']; page: ExperiencePage 
       <div className="bpp-wt-panel" aria-hidden="true">
         <div className="bpp-wt-mail-row"><span className="bpp-wt-mail-k">From</span><img src={page.logo} alt="" className="bpp-wt-mail-logo" /></div>
         <div className="bpp-wt-mail-row"><span className="bpp-wt-mail-k">To</span>Shortcut</div>
-        <p className="bpp-wt-mail-subj">Our April meeting in New Jersey</p>
+        <p className="bpp-wt-mail-subj">Our Fort Lauderdale conference</p>
         <span className="bpp-wt-bar" /><span className="bpp-wt-bar bpp-wt-bar--short" />
         <div className="bpp-wt-reply">
           <span className="bpp-wt-mark"><img src="/ds-assets/brand/shortcut-symbol-coral.svg" alt="" /></span>
@@ -324,7 +324,7 @@ function BookingPanel() {
   const newest = beat > 0 && BEATS[beat] !== BEATS[beat - 1] ? shown - 1 : -1;
   return (
     <div className="bpp-wt-panel" aria-hidden="true" ref={ref}>
-      <div className="bpp-wt-yr-top"><span className="bpp-wt-inv-t">JPM Summit · Chair massage</span><span className="bpp-wt-chip cxp-live"><i className="cxp-live-dot" />Live</span></div>
+      <div className="bpp-wt-yr-top"><span className="bpp-wt-inv-t">JPMorgan Summit</span><span className="bpp-wt-chip cxp-live"><i className="cxp-live-dot" />Live</span></div>
       <div className="cxp-bk-stat"><span className="cxp-bk-n"><b key={booked} className="cxp-bk-tick">{booked}</b> <span>of {SEATS} booked</span></span><span className="cxp-bk-p">{pct}%</span></div>
       <div className="cxp-bk-bar"><i style={{ width: `${pct}%` }} /></div>
       {BOOKERS.map(([ini, name, time, av], i) => (
@@ -334,7 +334,7 @@ function BookingPanel() {
           <span className="cxp-bk-time">{time}</span>
         </div>
       ))}
-      <p className="cxp-bk-foot">{SEATS - booked} times still open</p>
+      <p className="cxp-bk-foot">Chair massage · {SEATS - booked} times still open</p>
     </div>
   );
 }
@@ -400,7 +400,7 @@ function Page({ page }: { page: ExperiencePage }) {
                 <div className="hpm-book-hd">
                   <span className="spp-yourlogo">Client logo</span>
                   <span className="hpm-book-sep" />
-                  <span className="spp-book-conf">JPM Summit</span>
+                  <span className="spp-book-conf">JPMorgan Summit</span>
                 </div>
                 <div className="hpm-book-body">
                   <div className="hb-panel hb-p1">
@@ -433,7 +433,7 @@ function Page({ page }: { page: ExperiencePage }) {
                       <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
                     </span>
                     <p className="hpm-booked">You’re booked!</p>
-                    <p className="hpm-booked-meta">Chair massage · Thursday, 10:20 am<br />JPM Summit</p>
+                    <p className="hpm-booked-meta">Chair massage · Thursday, 10:20 am<br />JPMorgan Summit</p>
                   </div>
                 </div>
               </div>

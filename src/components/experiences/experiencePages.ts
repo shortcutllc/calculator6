@@ -69,11 +69,11 @@ export const EXPERIENCE_PAGES: ExperiencePage[] = [
     logo: '/experiences/jpmorgan-logo-dark.png',
     sentFrom: { name: 'Jaimie', email: 'jaimie@getshortcut.co' },
     lead: 'A few ready-to-run ideas for JPMorgan, from programs for the next generation to formats the events team can book in any office, countrywide. Every format below is built from services Shortcut already delivers on-site.',
-    firstDate: { k: 'Start with one date', t: 'Fort Lauderdale in March or New Jersey in April' },
+    firstDate: { k: 'Start with one date', t: 'The Fort Lauderdale conference in March' },
     formats: [
       {
         n: '01', title: 'The Next Generation', kicker: 'Format 01',
-        intro: 'For the next generation stepping into internships, first roles, and public life: practical polish, delivered in a way that feels like a gift, not a lesson.',
+        intro: 'For the next generation stepping into internships, first roles, and public life.',
         items: [
           { text: 'First professional headshot for profiles and applications' },
           { text: 'Hair styling and natural makeup, camera-ready' },
@@ -83,7 +83,7 @@ export const EXPERIENCE_PAGES: ExperiencePage[] = [
         photo: { src: '/experiences/headshots-bcg.jpg', alt: 'A Shortcut photographer taking a woman’s headshot by an office window', cap: 'Headshots at BCG', pos: '68% 32%' },
       },
       {
-        n: '02', title: 'The Leadership Reset', kicker: 'Format 02 · Senior leadership · March, Fort Lauderdale',
+        n: '02', title: 'The Leadership Reset', kicker: 'Format 02 · Fort Lauderdale March Conference',
         // Color analysis leads this format (Will, 2026-12-11): its photo and
         // its line come first. The photo is the proposal gallery's color
         // analysis image, which is AI-generated (no real person), so its
@@ -95,24 +95,23 @@ export const EXPERIENCE_PAGES: ExperiencePage[] = [
         ],
         photo: { src: `${GAL}/color-analysis/1797001677857-qx98fl.jpg`, alt: 'A color analyst holding fabric drapes under a smiling woman’s chin', cap: 'Color analysis', pos: 'center 42%' },
       },
-      // Caren's notes (Dec 11 2026): the third format is activations at
-      // JPMorgan's summits, in 10-minute blocks as people go in and out of
-      // the speaker sessions. It takes the Meeting Interlude's place; the
-      // April meeting in New Jersey moves to Shortcut Everywhere.
+      // Copy follows the team's latest deck (jpmorgan-experiences (5).pdf,
+      // Dec 11 2026): the JPMorgan Summit in 10-minute blocks between
+      // sessions, then Shortcut Anywhere, with no New Jersey date.
       {
-        n: '03', title: 'JPM Summit Activations', kicker: 'Format 03 · Between speaker sessions',
-        intro: 'Ten-minute blocks people can drop into as they go in and out of the speaker sessions. Set up in a side room or beside the stage.',
+        n: '03', title: 'JPMorgan Summit', kicker: 'Format 03 · Between speaker sessions',
+        intro: 'A drop-in refresh that fits inside a meeting day, not around it. Set up in a side room, open between sessions.',
         items: [
-          { text: 'Chair massage and assisted stretch, 10 minutes' },
+          { text: 'Chair massage and assisted stretch, in 10-minute blocks' },
           { text: 'Headshot refresh: hair and makeup touch-ups, then a new portrait' },
-          { text: 'Short sound and breath reset with Kirsten between talks', kirsten: true },
+          { text: 'Short sound and breath reset with Kirsten to restart the afternoon', kirsten: true },
           { text: 'No sign-up needed to browse, with appointments for headshots' },
         ],
         photo: { src: `${GAL}/massage/1778730995486-9l9d6z.jpeg`, alt: 'A Shortcut therapist giving a chair massage', cap: 'Chair massage at Workhuman Live', pos: 'center 40%' },
       },
       {
-        n: '04', title: 'Shortcut Everywhere', kicker: 'Format 04 · Any office, countrywide · April, New Jersey',
-        intro: 'For the JPMorgan events team, in any office. Pick a format, pick a date, we run it the same way everywhere. A good fit for the April meeting in New Jersey.',
+        n: '04', title: 'Shortcut Anywhere', kicker: 'Format 04 · Any office, countrywide',
+        intro: 'For the JPMorgan events team, in any office. Pick a format, pick a date, we run it the same way everywhere.',
         items: [
           { text: 'Office wellness days: massage, nails, hair and facials' },
           { text: 'Conference and client-event lounges and pop-ups' },
@@ -126,21 +125,21 @@ export const EXPERIENCE_PAGES: ExperiencePage[] = [
     kirstenSessions: [
       { n: '01', text: 'Breathwork and sound reset' },
       { n: '02', text: 'Cardio movement and sound bath' },
-      { n: '03', text: 'Sound and breath reset between talks' },
+      { n: '03', text: 'Sound and breath reset to restart the afternoon' },
     ],
     services: ['headshots', 'hair', 'color-analysis', 'massage', 'assisted-stretch', 'nails', 'facials', 'sound-bath', 'dance-cardio', 'mindfulness'],
     dates: [
       ['March · Fort Lauderdale', 'The Leadership Reset'],
-      ['April · New Jersey', 'Shortcut Everywhere'],
-      ['At every JPM summit', 'JPM Summit Activations'],
+      ['At every JPMorgan summit', 'JPMorgan Summit'],
+      ['Any office, any date', 'Shortcut Anywhere'],
     ],
     steps: [
       { title: 'You pick a format and a date', fill: '#C7CBFB', vis: 'dates',
-        body: 'Start with one date: Fort Lauderdale in March or New Jersey in April. Every format also runs in any JPMorgan office.' },
+        body: 'Start with one date, like the Fort Lauderdale conference in March. Every format also runs in any JPMorgan office.' },
       { title: 'We plan it with your events team', fill: '#FEDC64', vis: 'plan',
         body: 'Everything is discreet and white-label ready for client settings.' },
       { title: 'Your people book a time', fill: '#9EFAFF', vis: 'book',
-        body: 'Shortcut runs booking for you, and you can watch the times fill. On the day we bring the Pros, equipment and supplies, set up in the room you give us and clear out after.' },
+        body: 'Shortcut manages the bookings for you, and you can watch the times fill. On the day we bring the Pros, equipment and supplies, set up in the room you give us and clear out after.' },
     ],
   },
 ];

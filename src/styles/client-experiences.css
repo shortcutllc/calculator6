@@ -42,17 +42,25 @@
 .spp.cxp .cxp-k-rest { margin: 0; padding-top: 22px; border-top: 1px solid rgba(255, 255, 255, .18); font-size: 15px; line-height: 1.5; font-weight: 600; color: #fff; }
 
 /* ── Step 3's panel: the live sign-up view (booking, the employer's side) ── */
-.spp.cxp .cxp-live { background: #A9F0CC; gap: 6px; }
+/* The step panels' pills never break inside ("Pencilled in" did at 1024px). */
+.spp.cxp .bpp-wt-chip { flex: none; white-space: nowrap; }
+
+/* No flex gap: like step 1's list, the rows sit flush with dividers, and
+   the gap the other panels use pushed this one 18px past its 300px. */
+.spp.cxp .bpp-wt-panel:has(.cxp-bk-n) { gap: 0; }
+.spp.cxp .bpp-wt-panel:has(.cxp-bk-n) .bpp-wt-yr-top { gap: 8px; }
+.spp.cxp .bpp-wt-panel:has(.cxp-bk-n) .bpp-wt-inv-t { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.spp.cxp .cxp-live { flex: none; background: #A9F0CC; gap: 6px; }
 .spp.cxp .cxp-live-dot { width: 6px; height: 6px; border-radius: 9999px; background: #1E9E6A; animation: cxp-pulse 1.6s ease-in-out infinite; }
-.spp.cxp .cxp-bk-stat { display: flex; align-items: baseline; justify-content: space-between; padding-top: 4px; }
+.spp.cxp .cxp-bk-stat { display: flex; align-items: baseline; justify-content: space-between; padding-top: 2px; }
 .spp.cxp .cxp-bk-n { font-size: 22px; font-weight: 800; letter-spacing: -.02em; color: #003756; }
 .spp.cxp .cxp-bk-n span { font-size: 13px; font-weight: 600; letter-spacing: 0; color: #45596A; }
 .spp.cxp .cxp-bk-p { font-size: 13px; font-weight: 800; color: #003756; }
 /* flex: none, or the panel's flex column squeezes the bar to 0px. */
-.spp.cxp .cxp-bk-bar { flex: none; height: 6px; border-radius: 9999px; background: #EDF2F1; margin: 8px 0 6px; overflow: hidden; }
+.spp.cxp .cxp-bk-bar { flex: none; height: 6px; border-radius: 9999px; background: #EDF2F1; margin: 10px 0 8px; overflow: hidden; }
 .spp.cxp .cxp-bk-bar i { display: block; height: 100%; border-radius: 9999px; background: #018EA2; transition: width .6s cubic-bezier(.22, 1, .36, 1); }
 .spp.cxp .cxp-bk-row {
-  display: flex; align-items: center; gap: 10px; padding: 7px 8px; margin: 0 -8px; border-radius: 10px; border-top: 1px solid rgba(0, 55, 86, .1);
+  display: flex; align-items: center; gap: 10px; padding: 8px 8px; margin: 0 -8px; border-radius: 10px; border-top: 1px solid rgba(0, 55, 86, .1);
   opacity: 0; transform: translateY(8px); transition: opacity .45s ease, transform .55s cubic-bezier(.22, 1, .36, 1), background-color .8s ease;
 }
 .spp.cxp .cxp-bk-row.is-on { opacity: 1; transform: none; }
@@ -65,10 +73,31 @@
   .spp.cxp .cxp-bk-row, .spp.cxp .cxp-bk-bar i { transition: none; }
   .spp.cxp .cxp-bk-tick, .spp.cxp .cxp-live-dot { animation: none; }
 }
-.spp.cxp .cxp-bk-av { width: 26px; height: 26px; flex: none; border-radius: 9999px; display: inline-flex; align-items: center; justify-content: center; font-size: 10.5px; font-weight: 800; color: #003756; }
+.spp.cxp .cxp-bk-av { width: 24px; height: 24px; flex: none; border-radius: 9999px; display: inline-flex; align-items: center; justify-content: center; font-size: 10.5px; font-weight: 800; color: #003756; }
 .spp.cxp .cxp-bk-name { flex: 1; font-size: 13.5px; font-weight: 700; color: #003756; }
 .spp.cxp .cxp-bk-time { font-size: 12.5px; font-weight: 700; color: #45596A; }
-.spp.cxp .cxp-bk-foot { margin: 6px 0 0; font-size: 12.5px; font-weight: 700; color: #45596A; }
+.spp.cxp .cxp-bk-foot { margin: 8px 0 0; font-size: 12.5px; font-weight: 700; color: #45596A; }
+
+/* Two narrow columns (1024 to 1099px): card 02's label is the longest, so
+   the labels drop a size there to stay on one line and keep each row's
+   titles level. */
+@media screen and (min-width: 1024px) and (max-width: 1099px) {
+  .spp.cxp .cxp-fc .spp-how-k { font-size: 11px; letter-spacing: .07em; }
+}
+
+/* Three narrow step cards (981 to 1149px, before they stack): the booking
+   panel is about 200px wide there (205px at 1024, where the page margins
+   grow), so the cards and the panel give back some padding and its header
+   and footer drop a size, to keep "JPMorgan Summit" whole and the footer on
+   one line. */
+@media screen and (min-width: 981px) and (max-width: 1149px) {
+  /* The step cards take the padding they use once stacked (22px), all three alike. */
+  .spp.cxp .bpp-wt-card { padding: 22px; gap: 22px; }
+  .spp.cxp .bpp-wt-panel:has(.cxp-bk-n) { padding-left: 16px; padding-right: 16px; }
+  .spp.cxp .bpp-wt-panel:has(.cxp-bk-n) .bpp-wt-inv-t { font-size: 14px; }
+  .spp.cxp .bpp-wt-panel:has(.cxp-bk-n) .cxp-live { padding: 0 8px; gap: 5px; }
+  .spp.cxp .cxp-bk-foot { font-size: 11.5px; }
+}
 
 @media screen and (max-width: 1023px) {
   /* Seven pills, not the system's six: on a phone they flow as one group
