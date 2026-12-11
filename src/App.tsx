@@ -92,6 +92,7 @@ const BookACallLandingRefresh = lazy(() => import('./components/BookACallLanding
 const WellnessFundsOnePager = lazy(() => import('./components/WellnessFundsOnePager'));
 const SterlingPartnerPage = lazy(() => import('./components/SterlingPartnerPage'));
 const BrokerPartnerPage = lazy(() => import('./components/broker/BrokerPartnerPage'));
+const ClientExperiencesPage = lazy(() => import('./components/experiences/ClientExperiencesPage'));
 const SurveyManager = lazy(() => import('./components/SurveyManager'));
 const SurveyDisplay = lazy(() => import('./components/SurveyDisplay'));
 const SurveyResultsPublic = lazy(() => import('./components/SurveyResultsPublic'));
@@ -141,6 +142,7 @@ function App() {
     location.pathname.startsWith('/book-a-call') ||
     location.pathname.startsWith('/wellness-funds') ||
     location.pathname.startsWith('/partners/') ||
+    location.pathname.startsWith('/experiences/') ||
     location.pathname.startsWith('/conference') ||
     location.pathname.startsWith('/menu') ||
     location.pathname.startsWith('/info') ||
@@ -671,6 +673,19 @@ function App() {
                     </div>
                   }>
                     <SterlingPartnerPage />
+                  </Suspense>
+                }
+              />
+              {/* Client experience pages (experiences/experiencePages.ts), e.g. /experiences/jpmorgan. */}
+              <Route
+                path="/experiences/:slug"
+                element={
+                  <Suspense fallback={
+                    <div className="min-h-screen flex items-center justify-center">
+                      <LoadingSpinner size="large" />
+                    </div>
+                  }>
+                    <ClientExperiencesPage />
                   </Suspense>
                 }
               />

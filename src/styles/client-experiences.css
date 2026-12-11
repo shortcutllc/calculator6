@@ -1,0 +1,71 @@
+/* ===========================================================================
+   Client experience pages (/experiences/:slug, ClientExperiencesPage.tsx).
+   The page is the Sequoia partner page's system (.sp .spp .bpp: hero module,
+   lapping sections, "What you get" cards, services rail, gallery strip, the
+   homepage's "apart" cards, the DraftKings proof block, next-step cards,
+   footer panel). This file adds only what that system has no part for:
+   the formats' 2 x 2 grid and lists, and the proof block's Kirsten variant.
+   =========================================================================== */
+
+/* ── The client's logo pills (nav and footer): a wordmark with no padding
+      of its own fills the 30px the partner logos use, so it sits smaller. ── */
+.spp.cxp .sw-co-logo { padding: 0 16px; }
+.spp.cxp .sw-co-logo img { height: 19px; }
+.spp.cxp .spp-foot-pill { padding: 0 18px; }
+.spp.cxp .spp-foot-pill img { height: 19px; }
+
+/* ── The formats: the "What you get" card (.spp-how-card) in a 2 x 2 grid.
+      Every card has the same photo height, so the labels and titles line up
+      across each row; the title is the system's h4 size (28px) for the
+      wider card. ── */
+.spp.cxp .cxp-formats { margin-top: 56px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.spp.cxp .cxp-fc { flex: none; margin: 0; }
+.spp.cxp .cxp-fc-vis { height: 340px; }
+.spp.cxp .cxp-fc-txt { padding: 26px 30px 32px; gap: 12px; }
+.spp.cxp .cxp-fc-h { min-height: 0; font-size: 28px; line-height: 1.1; }
+.spp.cxp .cxp-list { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.spp.cxp .cxp-li { display: flex; gap: 12px; align-items: flex-start; font-size: 16px; line-height: 1.45; color: #2A5468; }
+/* The tick: the Sequoia pricing panel's sun disc with a navy check. */
+.spp.cxp .cxp-tick { flex: none; width: 24px; height: 24px; border-radius: 9999px; background: #FEDC64; display: inline-flex; align-items: center; justify-content: center; }
+.spp.cxp .cxp-tick--sm { width: 20px; height: 20px; margin-top: 1px; }
+/* Kirsten's sessions carry her photo in place of the tick. */
+.spp.cxp .cxp-av { flex: none; width: 24px; height: 24px; border-radius: 9999px; background: #C7CBFB url('/experiences/kirsten-smits.jpg') center 12% / cover no-repeat; box-shadow: 0 0 0 2px #C7CBFB; }
+
+/* ── Kirsten: the DraftKings proof block (broker-partner.css .bpp-dk) ── */
+/* Where the proof head has its 87% ring: her photo, the same 96px. */
+.spp.cxp .cxp-k-ring { width: 96px; height: 96px; flex: none; border-radius: 9999px; background: #C7CBFB url('/experiences/kirsten-smits.jpg') center 14% / cover no-repeat; box-shadow: 0 0 0 6px #C7CBFB; }
+.spp.cxp .cxp-k .bpp-dk-photo { background-image: url('/experiences/kirsten-smits.jpg'); background-position: center 16%; background-color: #8A3A12; }
+.spp.cxp .cxp-k-kicker { margin: 0; font-size: 12px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; color: #9EFAFF; }
+.spp.cxp .cxp-k-bio { margin: 0; font-size: 17px; line-height: 1.6; color: rgba(255, 255, 255, .86); max-width: 56ch; text-wrap: pretty; }
+.spp.cxp .cxp-k-label { margin: 0; font-size: 12px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; color: rgba(255, 255, 255, .72); }
+.spp.cxp .cxp-k-n { width: 32px; height: 32px; flex: none; border-radius: 9999px; background: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; color: #003756; }
+.spp.cxp .cxp-k-rest { margin: 0; padding-top: 22px; border-top: 1px solid rgba(255, 255, 255, .18); font-size: 15px; line-height: 1.5; font-weight: 600; color: #fff; }
+
+/* ── Step 3's panel: the live sign-up view (booking, the employer's side) ── */
+.spp.cxp .cxp-live { background: #A9F0CC; }
+.spp.cxp .cxp-bk-stat { display: flex; align-items: baseline; justify-content: space-between; padding-top: 4px; }
+.spp.cxp .cxp-bk-n { font-size: 22px; font-weight: 800; letter-spacing: -.02em; color: #003756; }
+.spp.cxp .cxp-bk-n span { font-size: 13px; font-weight: 600; letter-spacing: 0; color: #45596A; }
+.spp.cxp .cxp-bk-p { font-size: 13px; font-weight: 800; color: #003756; }
+.spp.cxp .cxp-bk-bar { height: 6px; border-radius: 9999px; background: #EDF2F1; margin: 8px 0 6px; overflow: hidden; }
+.spp.cxp .cxp-bk-bar i { display: block; width: 70%; height: 100%; border-radius: 9999px; background: #018EA2; }
+.spp.cxp .cxp-bk-row { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-top: 1px solid rgba(0, 55, 86, .1); }
+.spp.cxp .cxp-bk-av { width: 26px; height: 26px; flex: none; border-radius: 9999px; display: inline-flex; align-items: center; justify-content: center; font-size: 10.5px; font-weight: 800; color: #003756; }
+.spp.cxp .cxp-bk-name { flex: 1; font-size: 13.5px; font-weight: 700; color: #003756; }
+.spp.cxp .cxp-bk-time { font-size: 12.5px; font-weight: 700; color: #45596A; }
+.spp.cxp .cxp-bk-foot { margin: 6px 0 0; font-size: 12.5px; font-weight: 700; color: #45596A; }
+
+@media screen and (max-width: 1023px) {
+  /* Seven pills, not the system's six: on a phone they flow as one group
+     (3, 3, 1) instead of each desktop row wrapping on its own. */
+  .spp.cxp .hb-pile { flex-direction: row; flex-wrap: wrap; }
+  .spp.cxp .hb-pile-row { display: contents; }
+  .spp.cxp .cxp-formats { grid-template-columns: 1fr; margin-top: 36px; gap: 16px; }
+  /* One column: the photo keeps a 16:10 shape, so a wide card never crops
+     it to a thin strip. */
+  .spp.cxp .cxp-fc-vis { height: auto; aspect-ratio: 16 / 10; }
+  .spp.cxp .cxp-fc-txt { padding: 22px 22px 26px; }
+  .spp.cxp .cxp-fc-h { font-size: 24px; }
+  .spp.cxp .cxp-k-ring { width: 72px; height: 72px; box-shadow: 0 0 0 5px #C7CBFB; }
+  .spp.cxp .sw-co-logo img, .spp.cxp .spp-foot-pill img { height: 15px; }
+}
