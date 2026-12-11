@@ -32,8 +32,8 @@ import '../../styles/client-experiences.css';
 
    Jaimie's notes (Dec 11 2026) took out the hero's photos and call link,
    the homepage's "what sets Shortcut apart" section, the gallery and the
-   next steps: the page is the pitch and the menu, and the nav's "Book a
-   call" is the one call to action.
+   next steps: the page is the pitch and the menu. The nav's one button
+   is "Learn more about Shortcut" (the website), not a call booking.
 
    The order follows the reader: what this is (hero), what they can book
    (the formats), who leads the movement and sound sessions (Kirsten, her
@@ -166,8 +166,9 @@ function useRail() {
   return { ref, step };
 }
 
-const mailto = (page: ExperiencePage) =>
-  `mailto:${page.sentFrom.email}?subject=${encodeURIComponent(`${page.client} experiences`)}`;
+/* The nav's one button: Shortcut's website, in a new tab so the client
+   keeps this page (it replaced "Book a call", Will, Dec 11 2026). */
+const SHORTCUT_SITE = 'https://www.getshortcut.co';
 
 function Nav({ page }: { page: ExperiencePage }) {
   const [scrolled, setScrolled] = useState(false);
@@ -188,7 +189,7 @@ function Nav({ page }: { page: ExperiencePage }) {
           <span className="sw-co-logo"><img src={page.logo} alt={page.client} /></span>
           <span className="sw-co-t">Prepared for {page.client}</span>
         </span>
-        <a className="sw-nav-cta" href={mailto(page)}>Book a call</a>
+        <a className="sw-nav-cta" href={SHORTCUT_SITE} target="_blank" rel="noopener noreferrer">Learn more about Shortcut</a>
       </div>
     </div>
   );

@@ -35,7 +35,7 @@ export interface ExperiencePage {
   client: string;
   /** A dark logo for the white pills in the nav and footer (public/experiences/). */
   logo: string;
-  /** The teammate who sent the page: every call to action emails them. */
+  /** The teammate who sent the page. Not shown: the page has no call booking (Dec 11 2026). */
   sentFrom: { name: string; email: string };
   lead: string;
   formats: ExperienceFormat[];

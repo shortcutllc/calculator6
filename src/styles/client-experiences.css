@@ -54,6 +54,14 @@
    and next steps were taken out, Jaimie, Dec 11 2026). */
 .spp.cxp .cxp-end { padding-top: 72px; }
 
+/* 1024 to 1179px: beside the seven service pills the hero copy is only
+   340 to 415px wide and the headline breaks into three or four lines, so
+   the pills go under the copy, as they do below 1024px. */
+@media screen and (min-width: 1024px) and (max-width: 1179px) {
+  .spp.cxp .spp-hero-top { grid-template-columns: 1fr; row-gap: 32px; }
+  .spp.cxp .spp-hero .hb-pile { align-items: flex-start; }
+}
+
 @media screen and (max-width: 1023px) {
   /* Seven pills, not the system's six: on a phone they flow as one group
      (3, 3, 1) instead of each desktop row wrapping on its own. */
