@@ -311,9 +311,13 @@
 .sp .sp-menu { --sw-z: 3; }
 .sp .sp-cats { margin-top: 10px; display: flex; gap: 6px; animation-delay: .12s; }
 .sp .sp-menu .sc-dot-pill:not(.is-on) { background: #fff; }
+/* The rail allows sideways finger panning (pan-x) as well as page scrolling
+   (pan-y). With pan-y alone a phone refuses every sideways swipe, and below
+   1024px the arrows are hidden, so the rail could not move at all (JPMorgan
+   experiences page, reported by Jaimie, Dec 11 2026). */
 .sp .sw-srail {
   margin-top: 56px; padding: 0 var(--sw-gutter);
-  overflow-x: auto; overflow-y: hidden; scrollbar-width: none; cursor: grab; touch-action: pan-y;
+  overflow-x: auto; overflow-y: hidden; scrollbar-width: none; cursor: grab; touch-action: pan-x pan-y;
   scroll-snap-type: x proximity;
 }
 .sp .sw-srail::-webkit-scrollbar { display: none; }
