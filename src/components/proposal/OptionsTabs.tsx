@@ -103,7 +103,11 @@ const optionMetrics = (option: ProposalOption) => {
   const holidaySavings = holidayComboActive(option.data)
     ? holidayComboSavings(visits, option.data?.holidayPackage?.combinePercent ?? COMBINE_PCT)
     : 0;
-  const cost = subtotal - Math.max((subtotal * discountPercent) / 100, holidaySavings);
+  // Custom lines are part of the price: charges add, credits (negative
+  // amounts) take off. The same as the option's own pricing summary.
+  const customTotal = (Array.isArray(option.data?.customLineItems) ? option.data.customLineItems : [])
+    .reduce((sum: number, it: any) => sum + (Number(it?.amount) || 0), 0);
+  const cost = subtotal - Math.max((subtotal * discountPercent) / 100, holidaySavings) + customTotal;
   const locationCount = Object.keys(services).length;
   return { locationCount, dateCount, appointmentCount, cost };
 };

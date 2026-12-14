@@ -2505,7 +2505,11 @@ export const StandaloneProposalViewer: React.FC = () => {
                             <p className="text-xs text-white/50 mt-0.5">{item.description}</p>
                           )}
                         </div>
-                        <span className="font-extrabold text-lg md:text-xl text-white">${formatCurrency(item.amount || 0)}</span>
+                        <span className="font-extrabold text-lg md:text-xl text-white">
+                          {(Number(item.amount) || 0) < 0
+                            ? `−$${formatCurrency(Math.abs(Number(item.amount)))}`
+                            : `$${formatCurrency(item.amount || 0)}`}
+                        </span>
                       </div>
                     ))}
                   </>

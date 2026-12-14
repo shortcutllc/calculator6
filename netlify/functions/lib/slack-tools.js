@@ -2116,6 +2116,11 @@ function buildVerifiedState(proposalData, customization) {
     grandTotal: proposalData.summary?.grandTotal ?? null,
     totalAppointments: proposalData.summary?.totalAppointments ?? null,
     eventDates: proposalData.eventDates || [],
+    // Custom lines in the order remove_custom_line_item indexes them: charges
+    // are positive, credits negative.
+    customLineItems: (Array.isArray(proposalData.customLineItems) ? proposalData.customLineItems : [])
+      .map((it, index) => ({ index, name: it?.name || '', amount: Number(it?.amount) || 0, ...(it?.description ? { description: it.description } : {}) })),
+    totalEventCost: proposalData.summary?.totalEventCost ?? null,
     // Customization fields that Pro MUST verify before claiming success.
     // Without these in verifiedState, Pro had no way to know whether a
     // customNote it passed actually made it through, and would happily

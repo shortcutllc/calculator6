@@ -165,6 +165,8 @@ const OPERATION_HANDLERS = {
   move_service: handleMoveService,
   set_proposal_field: handleSetProposalField,
   set_admin_notes: handleSetAdminNotes,
+  add_custom_line_item: handleAddCustomLineItem,
+  remove_custom_line_item: handleRemoveCustomLineItem,
   set_holiday_package: handleSetHolidayPackage
 };
 
@@ -800,6 +802,49 @@ function handleSetAdminNotes(proposalData, customization, proposalRecord, op) {
   return {
     op: 'set_admin_notes',
     description: trimmed ? `Internal notes updated (${trimmed.length} chars)` : 'Internal notes cleared',
+  };
+}
+
+/**
+ * Custom line items (data.customLineItems: [{ id, name, description?, amount }]),
+ * the same items the staff editor's "Custom items" panel writes. A positive
+ * amount is a charge (catering, travel); a negative amount is a credit, which
+ * the client page lists under the subtotal with the discounts.
+ *   { op: 'add_custom_line_item', lineItem: { name, amount, description? } }
+ *   { op: 'remove_custom_line_item', lineItemIndex }   (0-based, as verifiedState lists them)
+ */
+function handleAddCustomLineItem(proposalData, customization, proposalRecord, op) {
+  const item = op.lineItem || {};
+  const name = typeof item.name === 'string' ? item.name.trim() : '';
+  const amount = Number(item.amount);
+  if (!name) throw new Error('add_custom_line_item requires lineItem.name (the label the client sees).');
+  if (!Number.isFinite(amount) || amount === 0) {
+    throw new Error('add_custom_line_item requires a non-zero lineItem.amount: positive for a charge, negative for a credit.');
+  }
+  const id = globalThis.crypto && typeof globalThis.crypto.randomUUID === 'function'
+    ? globalThis.crypto.randomUUID()
+    : `cli-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+  const description = typeof item.description === 'string' ? item.description.trim() : '';
+  const items = Array.isArray(proposalData.customLineItems) ? [...proposalData.customLineItems] : [];
+  items.push({ id, name, description, amount: Number(amount.toFixed(2)) });
+  proposalData.customLineItems = items;
+  return {
+    op: 'add_custom_line_item',
+    description: `Added ${amount < 0 ? 'credit' : 'charge'} "${name}": ${amount < 0 ? '-' : ''}$${Math.abs(amount).toLocaleString('en-US')}`
+  };
+}
+
+function handleRemoveCustomLineItem(proposalData, customization, proposalRecord, op) {
+  const items = Array.isArray(proposalData.customLineItems) ? [...proposalData.customLineItems] : [];
+  const idx = op.lineItemIndex;
+  if (!Number.isInteger(idx) || idx < 0 || idx >= items.length) {
+    throw new Error(`remove_custom_line_item: lineItemIndex ${idx} is out of range. The proposal has ${items.length} custom line item${items.length === 1 ? '' : 's'}.`);
+  }
+  const removed = items[idx];
+  proposalData.customLineItems = items.filter((_, i) => i !== idx);
+  return {
+    op: 'remove_custom_line_item',
+    description: `Removed custom line item "${removed?.name || 'Custom item'}"`
   };
 }
 

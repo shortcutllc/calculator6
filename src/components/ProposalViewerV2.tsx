@@ -2735,6 +2735,20 @@ const ProposalViewerV2: React.FC = () => {
       ),
     [customLineItems]
   );
+  // A negative custom line is a credit: listed under the subtotal with the
+  // discounts, as the client page shows it (StandaloneProposalViewerV2).
+  const { customChargeItems, customCreditItems, customChargesTotal } = useMemo(() => {
+    const charges = customLineItems.filter((it: any) => {
+      const a = Number(it.amount) || 0;
+      return a > 0 || (a === 0 && it.name);
+    });
+    const credits = customLineItems.filter((it: any) => (Number(it.amount) || 0) < 0);
+    return {
+      customChargeItems: charges,
+      customCreditItems: credits,
+      customChargesTotal: charges.reduce((s: number, it: any) => s + (Number(it.amount) || 0), 0),
+    };
+  }, [customLineItems]);
 
   // Holiday package combine-and-save (lib/holiday-packages.js): a summary
   // line, since the services keep their full price. Staff see every service,
@@ -4831,8 +4845,7 @@ const ProposalViewerV2: React.FC = () => {
                   </span>
                 </div>
               ))}
-              {customLineItems
-                .filter((it: any) => (Number(it.amount) || 0) > 0 || it.name)
+              {customChargeItems
                 .map((it: any, i: number) => (
                   <div
                     key={it.id || `custom-${i}`}
@@ -4908,7 +4921,7 @@ const ProposalViewerV2: React.FC = () => {
                 <span>Subtotal</span>
                 <span style={{ color: '#fff' }}>
                   {formatCurrency(
-                    servicesOriginalSubtotal + customItemsTotal
+                    servicesOriginalSubtotal + customChargesTotal
                   )}
                 </span>
               </div>
@@ -4959,6 +4972,24 @@ const ProposalViewerV2: React.FC = () => {
                   <span>−{formatCurrency(holidaySavings)}</span>
                 </div>
               )}
+              {customCreditItems.map((it: any, i: number) => (
+                <div
+                  key={it.id || `credit-${i}`}
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    gap: 12,
+                    fontFamily: T.fontD,
+                    fontSize: 14,
+                    color: T.aqua,
+                  }}
+                >
+                  <span>{it.name || 'Credit'}</span>
+                  <span style={{ whiteSpace: 'nowrap' }}>
+                    −{formatCurrency(Math.abs(Number(it.amount) || 0))}
+                  </span>
+                </div>
+              ))}
               {holidayPkg && (
                 <div
                   style={{
@@ -7678,6 +7709,8 @@ const PricingExtrasEditor: React.FC<PricingExtrasEditorProps> = ({
           }}
         >
           Optional. Add catering, travel, or anything outside the standard service list.
+          For a credit, such as money owed from an earlier event, enter a negative amount:
+          the client sees it with the discounts, under the subtotal.
         </div>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>

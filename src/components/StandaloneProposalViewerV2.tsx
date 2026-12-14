@@ -739,6 +739,22 @@ const StandaloneProposalViewerV2: React.FC = () => {
       ),
     [customLineItems]
   );
+  // A custom line with a negative amount is a credit (money owed back, e.g.
+  // for an event the client paid for and didn't get). Charges are listed with
+  // the services and make up the subtotal; credits sit under the subtotal
+  // with the discounts. customItemsTotal (both) still feeds the totals.
+  const { customChargeItems, customCreditItems, customChargesTotal } = useMemo(() => {
+    const charges = customLineItems.filter((it: any) => {
+      const a = Number(it.amount) || 0;
+      return a > 0 || (a === 0 && it.name);
+    });
+    const credits = customLineItems.filter((it: any) => (Number(it.amount) || 0) < 0);
+    return {
+      customChargeItems: charges,
+      customCreditItems: credits,
+      customChargesTotal: charges.reduce((s: number, it: any) => s + (Number(it.amount) || 0), 0),
+    };
+  }, [customLineItems]);
 
   // ---- Gratuity (staff-set add-on, optional per project decision) --------
   const gratuityBase = summary.subtotal + customItemsTotal;
@@ -1457,7 +1473,7 @@ const StandaloneProposalViewerV2: React.FC = () => {
                 options={proposalOptions}
                 currentId={id}
                 queryString={queryString}
-                currentTotal={summary.total}
+                currentTotal={summary.total + customItemsTotal}
               />
             </>
           )}
@@ -1811,8 +1827,7 @@ const StandaloneProposalViewerV2: React.FC = () => {
               <span className="v">{formatCurrency(row.originalUnitCost * row.frequency)}</span>
             </div>
           ))}
-          {customLineItems
-            .filter((it: any) => (Number(it.amount) || 0) > 0 || it.name)
+          {customChargeItems
             .map((it: any, i: number) => (
               <div className="pvm-pl" key={it.id || `c-${i}`}>
                 <span className="k">{it.name || 'Custom item'}</span>
@@ -1910,7 +1925,7 @@ const StandaloneProposalViewerV2: React.FC = () => {
           <div className="pvm-pl">
             <span className="k">Subtotal</span>
             <span className="v">
-              {formatCurrency(summary.originalSubtotal + customItemsTotal)}
+              {formatCurrency(summary.originalSubtotal + customChargesTotal)}
             </span>
           </div>
           {summary.serviceDiscountAmount > 0 && (
@@ -1944,6 +1959,12 @@ const StandaloneProposalViewerV2: React.FC = () => {
                 </span>
               </div>
             )}
+          {customCreditItems.map((it: any, i: number) => (
+            <div className="pvm-pl discount" key={it.id || `credit-${i}`}>
+              <span className="k">{it.name || 'Credit'}</span>
+              <span className="v">−{formatCurrency(Math.abs(Number(it.amount) || 0))}</span>
+            </div>
+          ))}
           {gratuity && (
             <div className="pvm-pl">
               <span className="k">
@@ -2570,7 +2591,7 @@ const StandaloneProposalViewerV2: React.FC = () => {
                 options={proposalOptions}
                 currentId={id}
                 queryString={queryString}
-                currentTotal={summary.total}
+                currentTotal={summary.total + customItemsTotal}
               />
             </div>
           )}
@@ -3268,8 +3289,7 @@ const StandaloneProposalViewerV2: React.FC = () => {
                   </span>
                 </div>
               ))}
-              {customLineItems
-                .filter((it: any) => (Number(it.amount) || 0) > 0 || it.name)
+              {customChargeItems
                 .map((it: any, i: number) => (
                   <div
                     key={it.id || `custom-${i}`}
@@ -3345,7 +3365,7 @@ const StandaloneProposalViewerV2: React.FC = () => {
               >
                 <span>Subtotal</span>
                 <span style={{ color: '#fff' }}>
-                  {formatCurrency(summary.originalSubtotal + customItemsTotal)}
+                  {formatCurrency(summary.originalSubtotal + customChargesTotal)}
                 </span>
               </div>
               {addOnSummary.total > 0 && (
@@ -3413,6 +3433,24 @@ const StandaloneProposalViewerV2: React.FC = () => {
                     <span>−{formatCurrency(displayData.autoRecurringSavings)}</span>
                   </div>
                 )}
+              {customCreditItems.map((it: any, i: number) => (
+                <div
+                  key={it.id || `credit-${i}`}
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    gap: 12,
+                    fontFamily: T.fontD,
+                    fontSize: 14,
+                    color: T.aqua,
+                  }}
+                >
+                  <span>{it.name || 'Credit'}</span>
+                  <span style={{ whiteSpace: 'nowrap' }}>
+                    −{formatCurrency(Math.abs(Number(it.amount) || 0))}
+                  </span>
+                </div>
+              ))}
               {gratuity && (
                 <div
                   style={{
@@ -4182,8 +4220,7 @@ const StandaloneProposalViewerV2: React.FC = () => {
                             </span>
                           </div>
                         ))}
-                        {customLineItems
-                          .filter((it: any) => (Number(it.amount) || 0) > 0 || it.name)
+                        {customChargeItems
                           .map((it: any, i: number) => (
                             <div
                               key={it.id || `c-${i}`}
@@ -4206,7 +4243,7 @@ const StandaloneProposalViewerV2: React.FC = () => {
                         <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: T.fontD, fontSize: 13, color: 'rgba(255,255,255,0.75)' }}>
                           <span>Subtotal</span>
                           <span style={{ color: '#fff' }}>
-                            {formatCurrency(summary.perEventOriginalSubtotal + customItemsTotal)}
+                            {formatCurrency(summary.perEventOriginalSubtotal + customChargesTotal)}
                           </span>
                         </div>
                         {summary.perEventServiceDiscount > 0 && (
@@ -4236,6 +4273,12 @@ const StandaloneProposalViewerV2: React.FC = () => {
                             <span>−{formatCurrency(perEventVolumeDiscount)}</span>
                           </div>
                         )}
+                        {customCreditItems.map((it: any, i: number) => (
+                          <div key={it.id || `credit-${i}`} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, fontFamily: T.fontD, fontSize: 13, color: T.aqua }}>
+                            <span>{it.name || 'Credit'}</span>
+                            <span style={{ whiteSpace: 'nowrap' }}>−{formatCurrency(Math.abs(Number(it.amount) || 0))}</span>
+                          </div>
+                        ))}
                         {holidayPkg && (
                           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, fontFamily: T.fontD, fontSize: 13, color: 'rgba(255,255,255,0.75)' }}>
                             <span>{freeClassLabel}</span>

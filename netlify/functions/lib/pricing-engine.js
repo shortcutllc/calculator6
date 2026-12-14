@@ -571,6 +571,16 @@ function recalculateProposalSummary(proposalData) {
     return new Date(a).getTime() - new Date(b).getTime();
   });
 
+  // Custom line items count toward the total before gratuity: charges
+  // (catering, travel) and credits (a negative amount). The same rule as the
+  // staff editor's save (src/utils/proposalGenerator.ts recalculateServiceTotals),
+  // so a proposal's stored total doesn't depend on which tool edited it last.
+  const customLineItemsTotal = (Array.isArray(proposalData.customLineItems) ? proposalData.customLineItems : [])
+    .reduce((sum, item) => sum + (Number(item && item.amount) || 0), 0);
+  if (customLineItemsTotal) {
+    summary.totalEventCost = Number((summary.totalEventCost + customLineItemsTotal).toFixed(2));
+  }
+
   // Calculate gratuity
   let gratuityAmount = 0;
   const subtotalBeforeGratuity = summary.totalEventCost;
