@@ -8,6 +8,7 @@ import { prepareProposalFromCalculation, recalculateServiceTotals, retouchedPort
 import { conferenceRate, withConferenceRates } from '../utils/conferenceRate';
 import HolidayPackagePicker, { HolidayChoice } from './HolidayPackagePicker';
 import { holidayPackageRecord } from '../../netlify/functions/lib/holiday-packages.js';
+import { combineRecord, visitCombine, preRecurringPrice, COMBINE_PCT } from '../../netlify/functions/lib/combine-and-save.js';
 import {
   MINDFULNESS_CATALOG_BY_ID,
   MINDFULNESS_SELECT_OPTIONS,
@@ -80,6 +81,8 @@ interface CalculationResults {
   autoRecurringDiscount?: number;
   autoRecurringSavings?: number;
   uniqueDateCount?: number;
+  /** Combine and save: what the preview took off for visits with two or more services. */
+  combineSavings?: number;
   locationBreakdown: {
     [key: string]: {
       totalAppointments: number;
@@ -400,6 +403,29 @@ const DEFAULT_SERVICE: Service = {
   massageType: 'massage'
 };
 
+/**
+ * Combine and save in the calculator's preview (lib/combine-and-save.js): 10%
+ * off each visit (a location on a date) with two or more services, taken off
+ * before the automatic recurring discount. The proposal itself is priced by
+ * recalculateServiceTotals; this keeps the preview's total in step with it.
+ * `skip` for a conference or a holiday package, which do not take the offer.
+ */
+const applyPreviewCombine = (results: CalculationResults, skip: boolean) => {
+  results.combineSavings = 0;
+  if (skip) return;
+  let net = 0;
+  Object.values(results.locationBreakdown).forEach((locationData) => {
+    Object.values(locationData.dateBreakdown).forEach((day) => {
+      net += visitCombine(
+        day.services.map((s) => ({ serviceType: s.serviceType, full: preRecurringPrice(s), now: s.serviceCost })),
+        COMBINE_PCT
+      ).net;
+    });
+  });
+  results.combineSavings = Number(net.toFixed(2));
+  results.totalCost -= results.combineSavings;
+};
+
 const Home: React.FC = () => {
   const navigate = useNavigate();
   const { createProposal } = useProposal();
@@ -509,6 +535,7 @@ const Home: React.FC = () => {
         });
       });
 
+      applyPreviewCombine(results, eventTypeRef.current === 'conference' || !!holidayChoiceRef.current);
       results.netProfit = results.totalCost - results.totalProRevenue;
       results.profitMargin = results.totalCost > 0 ? ((results.totalCost - results.totalProRevenue) / results.totalCost) * 100 : 0;
 
@@ -718,6 +745,7 @@ const Home: React.FC = () => {
         });
       });
 
+      applyPreviewCombine(results, eventTypeRef.current === 'conference' || !!holidayChoiceRef.current);
       results.netProfit = results.totalCost - results.totalProRevenue;
       results.profitMargin = results.totalCost > 0 ? ((results.totalCost - results.totalProRevenue) / results.totalCost) * 100 : 0;
 
@@ -839,6 +867,12 @@ const Home: React.FC = () => {
       // package's offer, and recalculating applies its combine-and-save.
       if (holidayChoiceRef.current) {
         (proposalData as any).holidayPackage = holidayPackageRecord(holidayChoiceRef.current);
+        Object.assign(proposalData, recalculateServiceTotals(proposalData));
+      } else {
+        // Combine and save (lib/combine-and-save.js): every new proposal
+        // carries the standing offer, and recalculating takes 10% off each
+        // visit with two or more services. A holiday package has its own.
+        proposalData.combineAndSave = combineRecord();
         Object.assign(proposalData, recalculateServiceTotals(proposalData));
       }
       // Handle office locations - support both new (multiple) and legacy (single) formats
@@ -1066,6 +1100,7 @@ const Home: React.FC = () => {
         });
       });
 
+      applyPreviewCombine(results, eventTypeRef.current === 'conference' || !!holidayChoiceRef.current);
       results.netProfit = results.totalCost - results.totalProRevenue;
       results.profitMargin = results.totalCost > 0 ? ((results.totalCost - results.totalProRevenue) / results.totalCost) * 100 : 0;
 
@@ -1459,6 +1494,17 @@ const Home: React.FC = () => {
                     <div className="font-bold text-text-dark text-lg">{previewResults.profitMargin.toFixed(1)}%</div>
                   </div>
                 </div>
+                {previewResults.combineSavings && previewResults.combineSavings > 0 ? (
+                  <div className="mt-4 p-4 bg-gradient-to-r from-green-50 to-emerald-50 rounded-xl border-2 border-green-200">
+                    <div className="flex items-center justify-between">
+                      <span className="font-bold text-green-800">Combine and save ({COMBINE_PCT}%)</span>
+                      <span className="font-extrabold text-lg text-green-700">-${previewResults.combineSavings.toFixed(2)}</span>
+                    </div>
+                    <p className="text-sm text-green-700 mt-1">
+                      Two or more services in one visit. Already taken off the total above.
+                    </p>
+                  </div>
+                ) : null}
                 {/* Recurring Savings Display (auto or manual) */}
                 {previewResults.isAutoRecurring && previewResults.autoRecurringSavings && previewResults.autoRecurringSavings > 0 ? (
                   <div className="mt-4 p-4 bg-gradient-to-r from-green-50 to-emerald-50 rounded-xl border-2 border-green-200">

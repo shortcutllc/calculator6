@@ -20,6 +20,7 @@ import {
 } from './pricing-engine.js';
 
 import { getCLEStateConfig } from './cle-state-configs.js';
+import { combineRecord } from './combine-and-save.js';
 import { appointmentOptions, applySelectedSetup, startingChoice } from './appointment-options.js';
 
 /** Appointment length for each nails type when none is given (the staff
@@ -340,6 +341,10 @@ function buildProposalData(input) {
   if (input.holidayPackage) proposalData.holidayPackage = input.holidayPackage;
   // Also before the recalculation, which reads it for the discount.
   if (conference) proposalData.eventType = 'conference';
+  // Combine and save (lib/combine-and-save.js): every new proposal carries
+  // the offer, so two or more services in one visit save 10%. A holiday
+  // package has its own; combineAndSave: false leaves it off.
+  if (!input.holidayPackage && input.combineAndSave !== false) proposalData.combineAndSave = combineRecord();
 
   // Determine CLE state if any CLE service is present
   const hasCLE = services.some(s => s.serviceType === 'mindfulness-cle');

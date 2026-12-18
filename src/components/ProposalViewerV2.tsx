@@ -105,6 +105,8 @@ import type { LoadedInvoiceRecipient } from '../utils/invoiceRecipient';
 import type { InvoiceLineItem } from './InvoiceConfirmationModal';
 import InvoiceConfirmationModalV2 from './proposal/InvoiceConfirmationModalV2';
 import { holidayComboActive, holidayComboSavings, COMBINE_PCT } from '../../netlify/functions/lib/holiday-packages.js';
+import { proposalCombine, combineRecord } from '../../netlify/functions/lib/combine-and-save.js';
+import { summaryShape } from './proposal/summaryGroups';
 import { openCoiSample, type CoiSampleFile } from '../services/coiSampleService';
 
 // ============================================================================
@@ -1658,6 +1660,19 @@ const ProposalViewerV2: React.FC = () => {
     setDisplayData({ ...recalc, customization: currentProposal?.customization });
   };
 
+  // Combine and save on/off (lib/combine-and-save.js). On stores the offer's
+  // record on the proposal; off removes it, and the proposal then prices like
+  // one made before the offer. Saved with the rest of the edit.
+  const handleChangeCombine = (on: boolean) => {
+    if (!editedData || !isEditing) return;
+    const updated = { ...editedData };
+    if (on) updated.combineAndSave = combineRecord();
+    else delete updated.combineAndSave;
+    const recalc = recalculateServiceTotals(updated);
+    setEditedData({ ...recalc, customization: currentProposal?.customization });
+    setDisplayData({ ...recalc, customization: currentProposal?.customization });
+  };
+
   // Resolve the current admin "mode" for the picker from the data shape.
   // V1 leaves `isAutoRecurring === undefined` to mean "auto", `false` to mean
   // "off", and `true + autoRecurringDiscount` to mean "fixed".
@@ -2768,14 +2783,26 @@ const ProposalViewerV2: React.FC = () => {
     return holidayComboSavings(Array.from(visits.values()), holidayPercent);
   }, [displayData, pricingRows, holidayPercent]);
 
-  const subtotal = servicesSubtotal + customItemsTotal - holidaySavings;
+  // Combine and save (lib/combine-and-save.js): the standing offer, only on
+  // a proposal that carries it. A summary line like the holiday one, and the
+  // same figure the engines store, since staff see every service.
+  const combine = useMemo(
+    () =>
+      proposalCombine(displayData, {
+        multiDay: summaryShape(displayData?.services, displayData?.eventType).multiDay,
+      }),
+    [displayData]
+  );
+  const combineSavings = combine.net;
+
+  const subtotal = servicesSubtotal + customItemsTotal - holidaySavings - combineSavings;
 
   // Admin-only internal financials — totals across all services.
   const totalProCost = useMemo(
     () => pricingRows.reduce((sum, r) => sum + r.proRevenue, 0),
     [pricingRows]
   );
-  const servicesNet = servicesSubtotal - holidaySavings;
+  const servicesNet = servicesSubtotal - holidaySavings - combineSavings;
   const totalMargin = servicesNet - totalProCost;
   const totalMarginPct = servicesNet > 0 ? (totalMargin / servicesNet) * 100 : 0;
 
@@ -4731,6 +4758,7 @@ const ProposalViewerV2: React.FC = () => {
               unitCost: r.lineCost,
               lineCost: r.lineCost,
               originalUnitCost: r.lineCost,
+              preRecurringUnitCost: r.lineCost,
               frequency: 1,
               included: true,
             }))}
@@ -4758,6 +4786,17 @@ const ProposalViewerV2: React.FC = () => {
               autoRecurringApplied={displayData?.autoRecurringDiscount}
               autoRecurringSavings={displayData?.autoRecurringSavings}
               onChangeAutoRecurring={handleChangeAutoRecurring}
+              combineOn={!!(displayData as any)?.combineAndSave}
+              combineBlocked={
+                holidayPkg
+                  ? 'A holiday package has its own combine and save, so this one stays out of it.'
+                  : summaryShape(displayData?.services, displayData?.eventType).multiDay
+                  ? 'A conference is priced at the conference rate and does not take this offer.'
+                  : null
+              }
+              combinePercent={combine.percent}
+              combineSavings={combineSavings}
+              onChangeCombine={handleChangeCombine}
             />
           )}
 
@@ -4970,6 +5009,20 @@ const ProposalViewerV2: React.FC = () => {
                 >
                   <span>Combine and save · {holidayPercent}%</span>
                   <span>−{formatCurrency(holidaySavings)}</span>
+                </div>
+              )}
+              {combineSavings > 0 && (
+                <div
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    fontFamily: T.fontD,
+                    fontSize: 14,
+                    color: T.aqua,
+                  }}
+                >
+                  <span>Combine and save · {combine.percent}%</span>
+                  <span>−{formatCurrency(combineSavings)}</span>
                 </div>
               )}
               {customCreditItems.map((it: any, i: number) => (
@@ -7626,6 +7679,13 @@ interface PricingExtrasEditorProps {
   autoRecurringApplied: number | undefined;
   autoRecurringSavings: number | undefined;
   onChangeAutoRecurring: (mode: 'auto' | 'off' | 'fixed', value?: number) => void;
+  // Combine and save (lib/combine-and-save.js): on/off for this proposal
+  combineOn: boolean;
+  /** Why the switch does nothing here (holiday package, conference), or null. */
+  combineBlocked: string | null;
+  combinePercent: number;
+  combineSavings: number;
+  onChangeCombine: (on: boolean) => void;
 }
 const PricingExtrasEditor: React.FC<PricingExtrasEditorProps> = ({
   customLineItems,
@@ -7645,6 +7705,11 @@ const PricingExtrasEditor: React.FC<PricingExtrasEditorProps> = ({
   autoRecurringApplied,
   autoRecurringSavings,
   onChangeAutoRecurring,
+  combineOn,
+  combineBlocked,
+  combinePercent,
+  combineSavings,
+  onChangeCombine,
 }) => (
   <div
     style={{
@@ -8082,6 +8147,81 @@ const PricingExtrasEditor: React.FC<PricingExtrasEditorProps> = ({
         Headshot retouching is excluded from the discount. Per-service recurring
         contracts always win — set those on individual services if you need finer
         control.
+      </div>
+    </div>
+
+    {/* Combine and save */}
+    <div>
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          marginBottom: 10,
+          gap: 8,
+          flexWrap: 'wrap',
+        }}
+      >
+        <Eyebrow>Combine and save</Eyebrow>
+        {combineSavings > 0 ? (
+          <span
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 6,
+              padding: '3px 9px',
+              background: 'rgba(30,158,106,.12)',
+              color: T.success,
+              borderRadius: 999,
+              fontFamily: T.fontUi,
+              fontWeight: 700,
+              fontSize: 11,
+              letterSpacing: '0.02em',
+            }}
+          >
+            <span
+              style={{
+                width: 6,
+                height: 6,
+                borderRadius: '50%',
+                background: T.success,
+              }}
+            />
+            {combinePercent}% applied
+            <span style={{ fontWeight: 600 }}>· saves {formatCurrency(combineSavings)}</span>
+          </span>
+        ) : null}
+      </div>
+      <select
+        value={combineOn ? 'on' : 'off'}
+        disabled={combineBlocked !== null}
+        onChange={(e) => onChangeCombine(e.target.value === 'on')}
+        style={{
+          padding: '8px 12px',
+          fontFamily: T.fontD,
+          fontWeight: 600,
+          fontSize: 14,
+          color: T.navy,
+          border: '1.5px solid rgba(0,0,0,0.1)',
+          borderRadius: 8,
+          background: '#fff',
+          outline: 'none',
+        }}
+      >
+        <option value="on">On (10% off a visit with 2+ services)</option>
+        <option value="off">Off</option>
+      </select>
+      <div
+        style={{
+          fontFamily: T.fontD,
+          fontSize: 12,
+          color: T.fgMuted,
+          marginTop: 6,
+          lineHeight: 1.5,
+        }}
+      >
+        {combineBlocked ||
+          'Two or more services at one location on one date take 10% off that visit, the offer the website publishes. It stacks with the recurring discount and shows as its own line. On for proposals made since the offer began; a proposal from before it stays off unless you turn it on here.'}
       </div>
     </div>
 

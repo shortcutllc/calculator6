@@ -52,6 +52,7 @@ A quick check from any client: ask it to "List the latest sponsor pages."
 | Area | Tools |
 |---|---|
 | Proposals | `create_proposal`, `edit_proposal`, `get_proposal`, `search_proposals`, `duplicate_proposal` |
+| Combine and save (10% off a visit with two or more services) | Automatic on every proposal `create_proposal` makes; the result's `summary.combineDiscountAmount` is what came off. On an existing proposal, `edit_proposal` with `{op: "set_proposal_field", field: "combineAndSave", value: true}` turns it on and `false` turns it off. Proposals from before the offer do not have it. |
 | Holiday packages (www.getshortcut.co/holiday) | `price_holiday_package` (a price, nothing saved), `create_holiday_proposal`, and `edit_proposal`'s `set_holiday_package` operation (switch the package or re-staff for a new headcount) |
 | Proposal options (A/B/C versions in one link) | `create_proposal_option`, `link_proposals`, `unlink_proposal`, `rename_proposal_option`, `reorder_proposal_option` |
 | Pricing and lookups | `calculate_pricing` (appointments to hours and pros), `lookup_client`, `search_logo` |
