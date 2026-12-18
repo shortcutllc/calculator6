@@ -6,6 +6,7 @@ import { Eyebrow, T } from './shared/primitives';
 import { formatCurrency, SERVICE_DISPLAY } from './data';
 import { selectionKey, resolveVolumeDiscount } from './useServiceSelections';
 import { holidayComboActive, holidayComboSavings, COMBINE_PCT } from '../../../netlify/functions/lib/holiday-packages.js';
+import { combinePercentFor, visitCombine, preRecurringPrice } from '../../../netlify/functions/lib/combine-and-save.js';
 
 // Whether a service counts toward the option's price, mirroring
 // useServiceSelections: persisted client pick wins, then per-service
@@ -73,10 +74,17 @@ const optionMetrics = (option: ProposalOption) => {
   let subtotal = 0;
   let totalEvents = 0;
   const visits: { serviceTypes: string[]; subtotal: number }[] = [];
+  // Combine and save (lib/combine-and-save.js), the same rule as the hook:
+  // per visit, for the services switched on, on top of any other discount.
+  const combinePercent = combinePercentFor(option.data, {
+    multiDay: summaryShape(services, option.data?.eventType).multiDay,
+  });
+  let combineNet = 0;
   Object.entries(services).forEach(([loc, byDate]: [string, any]) => {
     Object.entries(byDate || {}).forEach(([date, dd]: [string, any]) => {
       dateCount += 1;
       const visit = { serviceTypes: [] as string[], subtotal: 0 };
+      const combineLines: { serviceType: string; full: number; now: number; frequency: number }[] = [];
       (dd?.services || []).forEach((s: any, idx: number) => {
         const key = selectionKey(loc, date, idx);
         if (!serviceIncluded(option, s, key)) return;
@@ -86,8 +94,10 @@ const optionMetrics = (option: ProposalOption) => {
         appointmentCount += Number(s?.totalAppointments) || 0;
         visit.serviceTypes.push(s?.serviceType);
         visit.subtotal += (Number(s?.serviceCost) || 0) * freq;
+        combineLines.push({ serviceType: s?.serviceType, full: preRecurringPrice(s), now: Number(s?.serviceCost) || 0, frequency: freq });
       });
       visits.push(visit);
+      if (combinePercent > 0) combineNet += visitCombine(combineLines, combinePercent).net;
     });
   });
   // Volume discount mirrors the hook exactly: the staff setting (or a
@@ -107,7 +117,9 @@ const optionMetrics = (option: ProposalOption) => {
   // amounts) take off. The same as the option's own pricing summary.
   const customTotal = (Array.isArray(option.data?.customLineItems) ? option.data.customLineItems : [])
     .reduce((sum: number, it: any) => sum + (Number(it?.amount) || 0), 0);
-  const cost = subtotal - Math.max((subtotal * discountPercent) / 100, holidaySavings) + customTotal;
+  const volumeSavings = (subtotal * discountPercent) / 100;
+  const combineSavings = holidaySavings > volumeSavings ? 0 : combineNet * (1 - discountPercent / 100);
+  const cost = subtotal - Math.max(volumeSavings, holidaySavings) - combineSavings + customTotal;
   const locationCount = Object.keys(services).length;
   return { locationCount, dateCount, appointmentCount, cost };
 };

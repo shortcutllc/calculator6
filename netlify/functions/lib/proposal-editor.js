@@ -25,6 +25,7 @@ import {
   holidayPackageRecord,
   holidaySelectionFrom,
 } from './holiday-packages.js';
+import { combineRecord } from './combine-and-save.js';
 
 /**
  * Apply an array of operations to a proposal's data.
@@ -1076,6 +1077,8 @@ function handleMoveService(proposalData, customization, proposalRecord, op) {
  *   - accountTeamMemberEmail (string) → switch which account-team card shows
  *   - eventType ('conference' | unset) → multi-day event: the client view
  *                                       lists Day 1, Day 2... (summaryGroups)
+ *   - combineAndSave (boolean)        → combine and save 10% on a visit with
+ *                                       two or more services (lib/combine-and-save.js)
  */
 function handleSetProposalField(proposalData, customization, proposalRecord, op) {
   const allowed = new Set([
@@ -1085,7 +1088,8 @@ function handleSetProposalField(proposalData, customization, proposalRecord, op)
     'signupLinkDescription',
     'heroTitle',
     'accountTeamMemberEmail',
-    'eventType'
+    'eventType',
+    'combineAndSave'
   ]);
   if (!op.field || !allowed.has(op.field)) {
     throw new Error(
@@ -1103,6 +1107,11 @@ function handleSetProposalField(proposalData, customization, proposalRecord, op)
     // 'conference' marks a multi-day event (the client view lists Day 1,
     // Day 2...); anything else is a regular office proposal, stored as unset.
     value = String(value || '').toLowerCase() === 'conference' ? 'conference' : undefined;
+  } else if (field === 'combineAndSave') {
+    // On stores the offer's record; off removes it, and the proposal then
+    // prices like one made before the offer. The recalculation that follows
+    // every edit takes the saving off, or puts it back.
+    value = value === true || value === 'true' || value === 'on' ? combineRecord() : undefined;
   } else if (
     field === 'signupLink' ||
     field === 'signupLinkTitle' ||
@@ -1143,6 +1152,15 @@ function handleSetProposalField(proposalData, customization, proposalRecord, op)
   // per-service selection state would beat the new default.
   if (field === 'startUnselected' && proposalData.optionsState) {
     proposalData.optionsState = undefined;
+  }
+
+  if (field === 'combineAndSave') {
+    return {
+      op: 'set_proposal_field',
+      description: value
+        ? `Turned combine and save on: ${value.percent}% off each visit with two or more services`
+        : 'Turned combine and save off: every visit is back at its full price'
+    };
   }
 
   return {

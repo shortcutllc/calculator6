@@ -31,29 +31,24 @@
  * and the parity check leaves it out of the page comparison.
  */
 
+import { COMBINE_PCT, COMBINED_SERVICE_TYPES, comboCount } from './combine-and-save.js';
+
+/* Combine and save became a standing offer on 2026-12-18. The percentage and
+   the way services are counted live in combine-and-save.js, so a holiday
+   package and any other proposal can never count a visit differently. */
+export { COMBINE_PCT, COMBINED_SERVICE_TYPES, comboCount };
+
 export const HOLIDAY_SEASON = '2026';
 export const VISIT_HOURS = 4;
 export const APPT_RATE = 150;
 export const HEADSHOT_RATE = 450;
 export const HEADSHOT_RETOUCH = 25;
-export const COMBINE_PCT = 10;
 export const FREE_CLASS = { minutes: 30, value: 1250, useBy: 'March 2027' };
 
 /* What a Pro is paid, for the internal margin figures only. The same numbers
    as SERVICE_DEFAULTS in pricing-engine.js for a $150 appointment service. */
 const PRO_HOURLY = 50;
 const EARLY_ARRIVAL = 25;
-
-/**
- * Proposal service types that count as two services for combine-and-save
- * (the page's COMBINED_SERVICES, keyed by proposal serviceType).
- */
-export const COMBINED_SERVICE_TYPES = { 'hair-makeup': 2 };
-
-/** How many services a set of proposal service types counts as. */
-export function comboCount(serviceTypes) {
-  return (serviceTypes || []).reduce((n, t) => n + (COMBINED_SERVICE_TYPES[t] || 1), 0);
-}
 
 /* Appointment services: the page's line key -> the proposal service. */
 const APPOINTMENT = {

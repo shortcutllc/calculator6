@@ -1,6 +1,7 @@
 import { useState, useCallback, useMemo, useEffect, useRef } from 'react';
 import { summaryShape } from './summaryGroups';
 import { holidayComboSavings } from '../../../netlify/functions/lib/holiday-packages.js';
+import { visitCombine, preRecurringPrice } from '../../../netlify/functions/lib/combine-and-save.js';
 
 // Per-service selection state used by the redesigned viewers.
 // Keyed by `${location}|${date}|${serviceIndex}` so the same proposal data
@@ -22,6 +23,9 @@ export interface ServiceSelectionRow {
   /** Per-unit price before any discount (per-service, recurring or
    *  conference), so summary rows add up to the Subtotal line. */
   originalUnitCost: number;
+  /** Per-unit price before any recurring discount, proposal-wide or the
+   *  service's own. Combine and save is worked out from it. */
+  preRecurringUnitCost: number;
   frequency: number;
   included: boolean;
 }
@@ -51,7 +55,15 @@ export interface ServiceSelectionSummary {
   discountKind: 'volume' | 'holiday';
   /** The discount on ONE event (frequency held at 1), for the sidebar. */
   perEventDiscountAmount: number;
-  /** Subtotal minus discountAmount. (Gratuity is intentionally not added — */
+  /** Combine and save (lib/combine-and-save.js), its own line next to the
+   *  recurring discount and on top of it, never instead of it. 0 unless the
+   *  proposal carries the offer and a visit has two or more INCLUDED services. */
+  combinePercent: number;
+  /** Dollars combine and save takes off `subtotal`. */
+  combineAmount: number;
+  /** The same on ONE event (frequency held at 1), for the sidebar. */
+  perEventCombineAmount: number;
+  /** Subtotal minus discountAmount and combineAmount. (Gratuity is intentionally not added — */
   /** per project decision #3 it stays as a staff-editable add-on only.) */
   total: number;
 
@@ -104,6 +116,12 @@ interface UseServiceSelectionsArgs {
    *  that share of the visit, rounded to the dollar like the www page, so
    *  switching a Create Your Own service off below two drops it live. */
   holidayComboPercent?: number | null;
+  /** Combine and save percent (10) when the proposal carries the standing
+   *  offer (combinePercentFor). Each visit with two or more INCLUDED services
+   *  saves that share of the visit, so switching a service off below two
+   *  drops it live. Unlike the holiday one it stacks with a recurring or
+   *  volume discount. Null for every proposal made before the offer. */
+  combinePercent?: number | null;
 }
 
 /**
@@ -120,6 +138,7 @@ export function useServiceSelections({
   startUnselected,
   volumeDiscountOverride,
   holidayComboPercent,
+  combinePercent,
 }: UseServiceSelectionsArgs) {
   // Build defaults from staff-set fields on each service if provided.
   // Precedence for the initial frequency:
@@ -273,6 +292,7 @@ export function useServiceSelections({
             unitCost: unit,
             lineCost,
             originalUnitCost: originalUnit,
+            preRecurringUnitCost: preRecurringPrice(service),
             frequency: st.frequency,
             included: st.included,
           });
@@ -335,7 +355,34 @@ export function useServiceSelections({
       }
     }
 
-    const total = subtotal - discountAmount;
+    // Combine and save, per visit (location + date), for the services the
+    // client has switched on. The saving is the www page's whole-dollar figure
+    // on the prices before any recurring discount; what comes off here is that
+    // figure at the prices this proposal carries, which already include the
+    // recurring discount, and less the volume discount above when there is
+    // one. So the discounts stack: 10% for combining, then the program's.
+    let combineAmount = 0;
+    let perEventCombineAmount = 0;
+    const combinePct = typeof combinePercent === 'number' && combinePercent > 0 ? combinePercent : 0;
+    if (combinePct > 0) {
+      const visits = new Map<string, { serviceType: string; full: number; now: number; frequency: number }[]>();
+      rows.forEach((r) => {
+        if (!r.included) return;
+        const k = `${r.location}|${r.date}`;
+        const lines = visits.get(k) || [];
+        lines.push({ serviceType: r.serviceType, full: r.preRecurringUnitCost, now: r.unitCost, frequency: r.frequency });
+        visits.set(k, lines);
+      });
+      const afterVolume = discountKind === 'volume' ? 1 - discountPercent / 100 : 1;
+      visits.forEach((lines) => {
+        combineAmount += visitCombine(lines, combinePct).net * afterVolume;
+        perEventCombineAmount += visitCombine(lines.map((l) => ({ ...l, frequency: 1 })), combinePct).net * afterVolume;
+      });
+      combineAmount = Number(combineAmount.toFixed(2));
+      perEventCombineAmount = Number(perEventCombineAmount.toFixed(2));
+    }
+
+    const total = subtotal - discountAmount - combineAmount;
 
     return {
       rows,
@@ -347,13 +394,16 @@ export function useServiceSelections({
       discountAmount,
       discountKind,
       perEventDiscountAmount,
+      combinePercent: combineAmount > 0 ? combinePct : 0,
+      combineAmount,
+      perEventCombineAmount,
       total,
       perEventSubtotal,
       perEventOriginalSubtotal,
       perEventServiceDiscount,
       perEventTotal: perEventSubtotal,
     };
-  }, [state, servicesByLocation, volumeDiscountOverride, holidayComboPercent]);
+  }, [state, servicesByLocation, volumeDiscountOverride, holidayComboPercent, combinePercent]);
 
   return { get, setIncluded, setFrequency, summary, state };
 }
