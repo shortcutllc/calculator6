@@ -107,12 +107,18 @@ export function transformToCoordinatorPayload(eventForm, tz) {
       country: eventForm.address.country || 'US',
     },
 
-    // Contact
-    contacts: [{
-      name: eventForm.contactName,
-      phone: eventForm.contactPhone,
-      email: eventForm.contactEmail,
-    }],
+    // Contact: the form's one contact, or every contact of an event copied from
+    // (copyFromEventId), the first being the form's own.
+    contacts: Array.isArray(eventForm.contacts) && eventForm.contacts.length
+      ? [
+          { name: eventForm.contactName, phone: eventForm.contactPhone, email: eventForm.contactEmail },
+          ...eventForm.contacts.slice(1),
+        ]
+      : [{
+          name: eventForm.contactName,
+          phone: eventForm.contactPhone,
+          email: eventForm.contactEmail,
+        }],
 
     // Financial
     payment: eventForm.payment,
@@ -120,13 +126,16 @@ export function transformToCoordinatorPayload(eventForm, tz) {
     numBarbersRequired: eventForm.numPros,
     taxRate: Number.isFinite(taxRate) ? taxRate : undefined,
 
-    // Services: the coordinator service ids. Never a `price`: addEvent makes any
-    // event with a priced service (even $0) a paid one.
+    // Services: the coordinator service ids, and a `price` only where an employee
+    // price was set on purpose (employeePrice, a subsidized event like Wachtell's).
+    // addEvent makes any event with a priced service (even $0) a paid one, where
+    // employees pay on the booking page, so the staff modal's `price: 0` is never sent.
     serviceOfferings: eventForm.services
       .filter(s => s.coordinatorServiceId)
       .map(s => ({
         id: s.coordinatorServiceId,
         serviceTitle: s.coordinatorServiceTitle,
+        ...(Number.isFinite(s.employeePrice) ? { price: s.employeePrice } : {}),
       })),
 
     // Timing — Parse Cloud Functions expect Date objects in {__type, iso} format
@@ -160,6 +169,7 @@ export function transformToCoordinatorPayload(eventForm, tz) {
     managerPassword: eventForm.managerPassword || null,
     staffNotes: eventForm.staffNotes || '',
     adminNotes: eventForm.adminNotes || '',
+    notes: eventForm.notes || undefined,
     delayUntilSpecificDayBefore: null,
     delayUntilNumDaysBefore: null,
 
@@ -183,6 +193,7 @@ const EVENT_KEYS = [
   'name', 'mobileEventCode', 'startTime', 'endTime', 'timezoneOffset', 'timezoneAbbreviation', 'address',
   'locationDescription', 'serviceOfferings', 'numBarbersRequired', 'barberList', 'numTotalTimeslots',
   'numOpenTimeslots', 'isTestEvent', 'cancelled', 'isSecret', 'signupsPerTimeslot', 'lengthPerService',
+  'requiresPayment', 'taxRate', 'payment',
 ];
 
 const parseDate = (d) => ({ __type: 'Date', iso: new Date(d).toISOString() });
@@ -350,6 +361,137 @@ export function describeWhen(startIso, endIso, offsetMinutes, abbreviation) {
   return `${day}, ${clock(s)} to ${clock(e)}${abbreviation ? ` ${abbreviation}` : ''}`;
 }
 
+/** Who pays: what employees pay per service on a paid (subsidized) event, the tax
+ *  added on top, and the company's price. Null for an event nobody has priced. */
+export function eventPricing(event) {
+  if (!event) return null;
+  const offerings = event.serviceOfferings || [];
+  const employeesPay = event.requiresPayment
+    ? offerings.map((s) => ({ service: s.serviceTitle || s.id, price: Number(s.price) || 0 }))
+    : null;
+  const companyPays = Number(event.payment) || 0;
+  if (!employeesPay && !companyPays) return null;
+  return {
+    employeesPay: employeesPay || 'nothing (the company covers it)',
+    taxRate: employeesPay && Number(event.taxRate) ? Number(event.taxRate) : null,
+    companyPays: companyPays || null,
+  };
+}
+
+// --- Copying an existing event (the next one in a series) ---
+
+// Everything the coordinator's own Duplicate (addEvent.js addDuplicateFields) copies.
+const COPY_KEYS = [
+  ...EVENT_KEYS,
+  'category', 'sponsorName', 'barberHourlyRate', 'description', 'signupHeadline', 'seriesIntro',
+  'signupTitle', 'attendeeInstructions', 'confirmationSubject', 'enableGuests', 'maxGuests',
+  'optionalContact', 'eventLinkURL', 'contacts', 'overrideNameCheck', 'doesNotRequireTimeslots',
+  'sendAutoEmailsManually', 'allowMultipleReservations', 'oneReservationPerEvent', 'staffNotes',
+  'adminNotes', 'notes', 'legacyName', 'managerPassword', 'logo',
+  // Read only to say they were NOT copied.
+  'customQuestions', 'seatLabels', 'listSection', 'listOrder', 'listImage', 'oneBookingPerSection',
+  'plainProviderAvatars', 'plainConfirmationEmail', 'certificationToggleTextsRaw', 'leadSalesperson',
+  'delayUntilSpecificDayBefore', 'delayUntilNumDaysBefore',
+];
+
+/** An event with everything a copy needs. */
+export async function readEventForCopy(eventId) {
+  const rows = await queryParse('Event', { where: { objectId: eventId }, keys: COPY_KEYS, limit: 1 });
+  return rows[0] || null;
+}
+
+// The line create_signup_link adds to every event it makes: a copy gets its own.
+const AI_NOTE = /^Created by .* with the AI sign-up link tool.*$/gm;
+
+/** "16:30" for an instant, in the event's own time. */
+function localClock(iso, offsetMinutes) {
+  const t = Date.parse(iso || '');
+  if (!Number.isFinite(t)) return '';
+  return new Date(t - (Number(offsetMinutes) || 0) * 60000).toISOString().slice(11, 16);
+}
+
+/**
+ * An existing event as an event form, the way the coordinator's Duplicate fills Add
+ * Event: same name, code (so the same series), sponsor, services WITH their employee
+ * prices, company price, Pro pay, tax, address, room, contacts, page copy, notes and
+ * booking rules. The start and end are the same local times; the date is the caller's.
+ * Returns { form, notCopied } - notCopied names settings a copy leaves out, for the
+ * caller to set in the coordinator.
+ */
+export function eventToForm(event) {
+  const a = event.address || {};
+  const contacts = (Array.isArray(event.contacts) ? event.contacts : []).filter(Boolean);
+  const first = contacts[0] || {};
+  const seats = Number(event.signupsPerTimeslot) || 1;
+  const services = (event.serviceOfferings || []).filter((s) => s && s.id).map((s) => ({
+    proposalServiceType: s.serviceTitle || s.id,
+    coordinatorServiceId: s.id,
+    coordinatorServiceTitle: s.serviceTitle || s.id,
+    coordinatorServiceType: '',
+    // Only a paid event's prices mean anything: on a free one the backend never reads them.
+    ...(event.requiresPayment ? { employeePrice: Number(s.price) || 0 } : {}),
+  }));
+  const form = {
+    included: true,
+    name: event.name || '',
+    eventCode: event.mobileEventCode || '',
+    category: event.category || 'Office',
+    description: event.description || '',
+    locationName: a.city || '',
+    locationDescription: event.locationDescription || '',
+    signupTitle: event.signupTitle || '',
+    signupHeadline: event.signupHeadline || '',
+    seriesIntro: event.seriesIntro || '',
+    attendeeInstructions: event.attendeeInstructions || '',
+    confirmationSubject: event.confirmationSubject || '',
+    address: { street: a.street || '', unit: a.unit || '', city: a.city || '', state: a.state || '', zip: a.zip || '', country: a.country || 'US' },
+    contactName: first.name || '',
+    contactEmail: first.email || '',
+    contactPhone: first.phone || '',
+    contacts,
+    startTime: localClock(event.startTime && event.startTime.iso, event.timezoneOffset),
+    endTime: localClock(event.endTime && event.endTime.iso, event.timezoneOffset),
+    eventDate: '',
+    lengthPerService: Number(event.lengthPerService) || 20,
+    groupClass: seats > 1,
+    signupsPerTimeslot: seats,
+    enableGuests: event.enableGuests === true,
+    maxGuests: Number(event.maxGuests) || 0,
+    optionalContact: event.optionalContact === true,
+    services,
+    numPros: Number(event.numBarbersRequired) || 1,
+    hourlyRate: Number(event.barberHourlyRate) || 0,
+    payment: Number(event.payment) || 0,
+    taxRate: Number.isFinite(Number(event.taxRate)) && event.taxRate !== null ? String(event.taxRate) : '',
+    legacyName: event.legacyName || '',
+    eventLinkURL: event.eventLinkURL || '',
+    sponsorName: event.sponsorName || '',
+    overrideNameCheck: event.overrideNameCheck === true,
+    isTestEvent: event.isTestEvent === true,
+    isSecret: event.isSecret === true,
+    doesNotRequireTimeslots: event.doesNotRequireTimeslots === true,
+    sendAutoEmailsManually: event.sendAutoEmailsManually === true,
+    // Explicit booleans, as the coordinator's Duplicate does: a copy keeps its source's
+    // booking rules instead of taking the new-event defaults.
+    allowMultipleReservations: event.allowMultipleReservations === true,
+    oneReservationPerEvent: event.oneReservationPerEvent === true,
+    managerPassword: event.managerPassword || '',
+    staffNotes: event.staffNotes || '',
+    adminNotes: String(event.adminNotes || '').replace(AI_NOTE, '').replace(/\n{2,}/g, '\n').trim(),
+    notes: event.notes || '',
+    clientLogoUrl: event.logo || '',
+  };
+  const notCopied = [];
+  if (Array.isArray(event.customQuestions) && event.customQuestions.length) notCopied.push('custom sign-up questions');
+  if (Array.isArray(event.seatLabels) && event.seatLabels.length) notCopied.push('seat labels');
+  if (event.listSection || event.listImage || event.oneBookingPerSection || event.plainProviderAvatars) notCopied.push('list-page section and picture');
+  if (event.plainConfirmationEmail) notCopied.push('plain confirmation email');
+  if (event.certificationToggleTextsRaw) notCopied.push('certification texts');
+  if (event.leadSalesperson) notCopied.push('lead salesperson');
+  if (event.delayUntilSpecificDayBefore || event.delayUntilNumDaysBefore) notCopied.push('delayed sign-up opening');
+  return { form, notCopied };
+}
+
 /** The event as the tools hand it back. */
 export function eventCard(event) {
   if (!event) return null;
@@ -365,6 +507,7 @@ export function eventCard(event) {
     address: [a.street, a.unit, a.city, [a.state, a.zip].filter(Boolean).join(' ')].filter(Boolean).join(', '),
     room: event.locationDescription || '',
     services: (event.serviceOfferings || []).map((s) => s.serviceTitle || s.id),
+    pricing: eventPricing(event),
     isTestEvent: !!event.isTestEvent,
     cancelled: !!event.cancelled,
     staffing: seatSummary(event),
