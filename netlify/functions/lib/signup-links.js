@@ -32,6 +32,8 @@ import {
   isPlaceholder,
   PRO_TBD_IDS,
   readEvent,
+  readEventForCopy,
+  eventToForm,
   recordOnProposal,
   recordSignUpLink,
   resolveTimezone,
@@ -184,6 +186,26 @@ async function planForm(params, supabase) {
   // its own event beside the rest), so the same-day check doesn't take them for an
   // event someone made by hand.
   let siblingIds = [];
+  // The event this one copies (copyFromEventId): the next in a series, like Wachtell's.
+  let copiedFrom = null;
+
+  if (has(params, 'copyFromEventId')) {
+    if (has(params, 'proposalId')) return { error: 'Use copyFromEventId or proposalId, not both.' };
+    const source = await readEventForCopy(clean(params.copyFromEventId, 40));
+    if (!source) return { error: 'No coordinator event has that id. find_signup_links (with includePast: true) lists a series\'s events.' };
+    const copy = eventToForm(source);
+    form = copy.form;
+    copiedFrom = {
+      eventId: source.objectId,
+      name: source.name,
+      when: describeWhen(source.startTime?.iso, source.endTime?.iso, source.timezoneOffset, source.timezoneAbbreviation),
+      employeesPaid: source.requiresPayment === true,
+    };
+    if (copy.notCopied.length) {
+      warnings.push(`Not copied from that event: ${copy.notCopied.join(', ')}. Set them on the new event's Edit Event page after it is made.`);
+    }
+    if (source.cancelled) warnings.push('The event being copied was cancelled. Its settings are copied as they were.');
+  }
 
   if (has(params, 'proposalId')) {
     const loaded = await loadProposal(supabase, String(params.proposalId));
@@ -299,6 +321,35 @@ async function planForm(params, supabase) {
       }
     }
   }
+  // --- What employees pay (a subsidized event: the company pays part, employees the
+  // rest at booking). employeePrice sets every service; employeePrices sets one each.
+  if (has(params, 'employeePrice')) {
+    const price = Number(params.employeePrice);
+    if (!Number.isFinite(price) || price < 0) issues.push('employeePrice must be a dollar amount, like 25 (or 0 for free to employees).');
+    else if (price === 0) form.services = form.services.map(({ employeePrice, ...rest }) => rest);
+    else form.services = form.services.map((svc) => ({ ...svc, employeePrice: price }));
+  }
+  if (Array.isArray(params.employeePrices)) {
+    form.services = form.services.map((svc) => ({ ...svc }));
+    for (const entry of params.employeePrices) {
+      const name = String((entry && entry.service) ?? '').trim();
+      const price = Number(entry && entry.price);
+      const target = matchService(form.services, name);
+      if (!target) {
+        issues.push(`"${name}" in employeePrices is not one of this event's services (${form.services.map((x) => x.coordinatorServiceTitle).join(', ') || 'none yet'}).`);
+      } else if (!Number.isFinite(price) || price <= 0) {
+        issues.push(`The employee price for ${target.coordinatorServiceTitle} must be more than $0. Use employeePrice: 0 to make the whole event free to employees.`);
+      } else {
+        target.employeePrice = price;
+      }
+    }
+  }
+  if (has(params, 'taxRate')) {
+    const rate = Number(params.taxRate);
+    if (!Number.isFinite(rate) || rate < 0 || rate > 20) issues.push('taxRate is a percent from 0 to 20, added to what employees pay.');
+    else form.taxRate = String(rate);
+  }
+
   if (has(params, 'numPros')) form.numPros = Math.round(Number(params.numPros));
   if (has(params, 'appointmentMinutes')) form.lengthPerService = Math.round(Number(params.appointmentMinutes));
   if (has(params, 'proHourlyRate')) form.hourlyRate = Math.round(Number(params.proHourlyRate));
@@ -359,16 +410,61 @@ async function planForm(params, supabase) {
   if (!form.locationDescription && (form.locationName || a.city)) {
     warnings.push(`No room given (room). Attendees will see "${form.locationName || a.city}" as the location.`);
   }
-  if (!proposal && !has(params, 'proHourlyRate')) warnings.push(`Pro pay is the default $${form.hourlyRate} an hour.`);
+  if (!proposal && !copiedFrom && !has(params, 'proHourlyRate')) warnings.push(`Pro pay is the default $${form.hourlyRate} an hour.`);
   if (form.isTestEvent) warnings.push('This is a TEST event: Pros get no texts, and it stays out of reports.');
   if (form.numPros > PRO_TBD_IDS.length && params.addProTbdSeats !== false) {
     warnings.push(`Only ${PRO_TBD_IDS.length} Pro TBD placeholders exist, so ${form.numPros - PRO_TBD_IDS.length} seat(s) take bookings only once real Pros are added.`);
   }
 
-  return { form, issues, warnings, proposal, alreadyMade, siblingIds };
+  const priced = form.services.filter((svc) => Number.isFinite(svc.employeePrice));
+  const madeFree = has(params, 'employeePrice') && Number(params.employeePrice) === 0;
+  if (copiedFrom && copiedFrom.employeesPaid && !priced.length && !madeFree) {
+    issues.push('Employees paid for the event being copied, but these services have no employee price. Set employeePrices (or employeePrice for all), or employeePrice: 0 to make this one free to employees.');
+  }
+  if (priced.length) {
+    const unpriced = form.services.filter((svc) => !Number.isFinite(svc.employeePrice));
+    if (unpriced.length) {
+      issues.push(`Employees pay for some services, so every service needs an employee price. None is set for ${unpriced.map((x) => x.coordinatorServiceTitle).join(', ')} (employeePrices, or employeePrice for all).`);
+    }
+    const bad = priced.filter((svc) => !(svc.employeePrice >= 0 && svc.employeePrice <= 1000) || Math.round(svc.employeePrice * 100) !== Math.round(svc.employeePrice * 10000) / 100);
+    if (bad.length) issues.push(`Employee prices must be $0 to $1,000, to the cent: ${bad.map((x) => `${x.coordinatorServiceTitle} ${x.employeePrice}`).join(', ')}.`);
+    const free = priced.filter((svc) => svc.employeePrice === 0);
+    if (free.length) warnings.push(`${free.map((x) => x.coordinatorServiceTitle).join(', ')} cost employees nothing on an event where they pay for the other services.`);
+    warnings.push('Employees pay when they book, by card, Apple Pay or Google Pay on the booking page, and Stripe emails them a receipt. Cancelling within 4 hours of the start keeps 50%, as in the app.');
+    if (!form.payment) warnings.push('No company price (clientPrice): only what employees pay counts as this event\'s revenue. Ask what the company pays if it shares the cost.');
+  } else if (Number(form.taxRate)) {
+    warnings.push('A tax rate only applies to what employees pay, and this event is free to them, so it does nothing.');
+  }
+
+  return { form, issues, warnings, proposal, alreadyMade, siblingIds, copiedFrom };
 }
 
-function formSummary(form, tz, startIso, endIso) {
+/** One of an event form's services, by its coordinator id, its title, or any name
+ *  the coordinator's service list knows ("haircut", "e_01"). */
+function matchService(services, name) {
+  const lower = String(name || '').trim().toLowerCase();
+  if (!lower) return null;
+  const direct = services.find(
+    (svc) => String(svc.coordinatorServiceId).toLowerCase() === lower || String(svc.coordinatorServiceTitle).toLowerCase() === lower
+  );
+  if (direct) return direct;
+  const known = resolveCoordinatorService(name);
+  return known ? services.find((svc) => svc.coordinatorServiceId === known.id) || null : null;
+}
+
+/** What the preview says about money. */
+function pricingSummary(form) {
+  const paid = form.services.some((svc) => Number.isFinite(svc.employeePrice));
+  return {
+    employeesPay: paid
+      ? form.services.map((svc) => ({ service: svc.coordinatorServiceTitle, price: svc.employeePrice }))
+      : 'nothing (the company covers it)',
+    taxRate: paid && Number(form.taxRate) ? Number(form.taxRate) : null,
+    companyPays: form.payment || null,
+  };
+}
+
+function formSummary(form, tz, startIso, endIso, copiedFrom) {
   const a = form.address;
   const minutes = (Date.parse(endIso) - Date.parse(startIso)) / 60000;
   const perPro = Math.floor(minutes / form.lengthPerService);
@@ -387,7 +483,7 @@ function formSummary(form, tz, startIso, endIso) {
     groupClass: form.groupClass ? `${form.signupsPerTimeslot} people per time` : null,
     guests: form.enableGuests ? `up to ${form.maxGuests} per booking` : null,
     proPayPerHour: form.hourlyRate,
-    clientPrice: form.payment || null,
+    pricing: pricingSummary(form),
     sponsor: form.sponsorName,
     contact: [form.contactName, form.contactEmail, form.contactPhone].filter(Boolean).join(', '),
     description: form.description || `Event for ${form.name}`,
@@ -398,6 +494,7 @@ function formSummary(form, tz, startIso, endIso) {
     testEvent: form.isTestEvent,
     hiddenFromSeriesPage: form.isSecret,
     logo: form.clientLogoUrl || null,
+    copiedFrom: copiedFrom || null,
   };
 }
 
@@ -439,7 +536,7 @@ export async function createSignupLink(params, supabase, userId, ctx = {}) {
       events: plan.choose,
     };
   }
-  const { form, issues, warnings, proposal, alreadyMade, siblingIds } = plan;
+  const { form, issues, warnings, proposal, alreadyMade, siblingIds, copiedFrom } = plan;
 
   let tz = null;
   let instants = null;
@@ -487,7 +584,7 @@ export async function createSignupLink(params, supabase, userId, ctx = {}) {
     return {
       preview: true,
       ready: !issues.length,
-      event: tz ? formSummary(form, tz, instants.start, instants.end) : null,
+      event: tz ? formSummary(form, tz, instants.start, instants.end, copiedFrom) : null,
       proTbdSeats,
       issues,
       warnings,
@@ -496,7 +593,7 @@ export async function createSignupLink(params, supabase, userId, ctx = {}) {
         ? 'Not ready: tell the user what is missing (issues) and ask for it.'
         : same
           ? 'This event already exists (existingEvent). Call again with confirm: true to finish its Pro TBD seats, or just share its links.'
-          : 'Show the user this event (date, time, address, services, Pros) and the warnings. Only when they say yes, call create_signup_link again with the same arguments plus confirm: true.',
+          : 'Show the user this event (date, time, address, services, Pros, and pricing: what employees pay per service and what the company pays) and the warnings. Only when they say yes, call create_signup_link again with the same arguments plus confirm: true.',
     };
   }
 
@@ -506,7 +603,7 @@ export async function createSignupLink(params, supabase, userId, ctx = {}) {
   const created = !same;
   if (!eventId) {
     const who = ctx.callerEmail || null;
-    const note = `Created by ${who || 'a teammate'} with the AI sign-up link tool${proposal ? ` from proposal ${proposal.id}` : ''}.`;
+    const note = `Created by ${who || 'a teammate'} with the AI sign-up link tool${proposal ? ` from proposal ${proposal.id}` : ''}${copiedFrom ? `, copied from event ${copiedFrom.eventId}` : ''}.`;
     const payload = transformToCoordinatorPayload(
       { ...form, adminNotes: [form.adminNotes, note].filter(Boolean).join('\n') },
       tz
@@ -620,7 +717,7 @@ export async function findSignupLinks(params, supabase) {
     keys: [
       'name', 'mobileEventCode', 'startTime', 'endTime', 'timezoneOffset', 'timezoneAbbreviation', 'address',
       'locationDescription', 'serviceOfferings', 'numBarbersRequired', 'barberList', 'numTotalTimeslots',
-      'numOpenTimeslots', 'isTestEvent', 'cancelled', 'isSecret',
+      'numOpenTimeslots', 'isTestEvent', 'cancelled', 'isSecret', 'requiresPayment', 'taxRate', 'payment',
     ],
     limit: 200,
     order: includePast ? '-startTime' : 'startTime',
