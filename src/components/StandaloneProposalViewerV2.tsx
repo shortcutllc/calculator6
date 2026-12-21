@@ -58,6 +58,7 @@ import '../styles/proposal-refresh-mobile.css';
 import MobileServiceCard from './proposal/mobile/MobileServiceCard';
 import HolidayPackageBanner from './proposal/HolidayPackageBanner';
 import { holidayComboActive, COMBINE_PCT } from '../../netlify/functions/lib/holiday-packages.js';
+import { combinePercentFor } from '../../netlify/functions/lib/combine-and-save.js';
 import MobileDayByDay from './proposal/mobile/MobileDayByDay';
 import ServiceAgreement from './ServiceAgreement';
 import { resolveTeamMember } from './proposal/sidebar/AccountTeamCard';
@@ -579,6 +580,12 @@ const StandaloneProposalViewerV2: React.FC = () => {
     holidayComboPercent: holidayComboActive(displayData)
       ? (displayData as any).holidayPackage?.combinePercent ?? COMBINE_PCT
       : null,
+    // COMBINE AND SAVE (lib/combine-and-save.js): only a proposal that
+    // carries the offer (data.combineAndSave), so one made before it reads
+    // exactly as it did. Approved proposals keep it, like the holiday one.
+    combinePercent: combinePercentFor(displayData, {
+      multiDay: summaryShape(displayData?.services, displayData?.eventType).multiDay,
+    }) || null,
   });
 
   // ---- Service-type mix (drives Phase 5 conditional sections) -----------
@@ -757,7 +764,9 @@ const StandaloneProposalViewerV2: React.FC = () => {
   }, [customLineItems]);
 
   // ---- Gratuity (staff-set add-on, optional per project decision) --------
-  const gratuityBase = summary.subtotal + customItemsTotal;
+  // Less combine and save, as both engines work a percentage gratuity out
+  // (combineAmount is 0 on a proposal without the offer).
+  const gratuityBase = summary.subtotal - summary.combineAmount + customItemsTotal;
   const gratuity = useMemo(() => {
     const type = displayData?.gratuityType as string | null | undefined;
     const value = displayData?.gratuityValue as number | null | undefined;
@@ -1959,6 +1968,12 @@ const StandaloneProposalViewerV2: React.FC = () => {
                 </span>
               </div>
             )}
+          {summary.combineAmount > 0 && (
+            <div className="pvm-pl discount">
+              <span className="k">Combine and save · {summary.combinePercent}%</span>
+              <span className="v">−{formatCurrency(summary.combineAmount)}</span>
+            </div>
+          )}
           {customCreditItems.map((it: any, i: number) => (
             <div className="pvm-pl discount" key={it.id || `credit-${i}`}>
               <span className="k">{it.name || 'Credit'}</span>
@@ -3433,6 +3448,20 @@ const StandaloneProposalViewerV2: React.FC = () => {
                     <span>−{formatCurrency(displayData.autoRecurringSavings)}</span>
                   </div>
                 )}
+              {summary.combineAmount > 0 && (
+                <div
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    fontFamily: T.fontD,
+                    fontSize: 14,
+                    color: T.aqua,
+                  }}
+                >
+                  <span>Combine and save · {summary.combinePercent}%</span>
+                  <span>−{formatCurrency(summary.combineAmount)}</span>
+                </div>
+              )}
               {customCreditItems.map((it: any, i: number) => (
                 <div
                   key={it.id || `credit-${i}`}
@@ -4044,7 +4073,10 @@ const StandaloneProposalViewerV2: React.FC = () => {
               //    year (shown as the savings banner).
               const perEventVolumeDiscount =
                 summary.discountPercent > 0 ? summary.perEventDiscountAmount : 0;
-              const perEventTotalNet = perEventGrandTotal - perEventVolumeDiscount;
+              // Combine and save on one event: its own line under the
+              // recurring discount, and off the per event total.
+              const perEventCombine = summary.combineAmount > 0 ? summary.perEventCombineAmount : 0;
+              const perEventTotalNet = perEventGrandTotal - perEventVolumeDiscount - perEventCombine;
               // Optional add-ons are charged once, not per event (see
               // proposal/useAddOnSelections). On a single-event proposal this
               // card's figure IS the total, so switched-on add-ons belong in
@@ -4271,6 +4303,12 @@ const StandaloneProposalViewerV2: React.FC = () => {
                           <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: T.fontD, fontSize: 13, color: T.aqua }}>
                             <span>{discountLabel} · {summary.discountPercent}%</span>
                             <span>−{formatCurrency(perEventVolumeDiscount)}</span>
+                          </div>
+                        )}
+                        {perEventCombine > 0 && (
+                          <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: T.fontD, fontSize: 13, color: T.aqua }}>
+                            <span>Combine and save · {summary.combinePercent}%</span>
+                            <span>−{formatCurrency(perEventCombine)}</span>
                           </div>
                         )}
                         {customCreditItems.map((it: any, i: number) => (

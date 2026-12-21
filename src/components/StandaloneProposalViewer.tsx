@@ -2541,6 +2541,20 @@ export const StandaloneProposalViewer: React.FC = () => {
                     )}
                   </div>
                 </div>
+                {/* Combine and save (lib/combine-and-save.js): already off the total above */}
+                {Number(displayData.summary?.combineDiscountAmount) > 0 && (
+                  <div className="mt-4 pt-4 border-t-2 border-shortcut-teal/30">
+                    <div className="flex justify-between items-center">
+                      <span className="font-semibold text-white/90 text-sm md:text-lg">
+                        Combine and save ({displayData.summary.combineDiscountPercent}%):
+                      </span>
+                      <span className="font-extrabold text-lg md:text-xl text-green-300">-${formatCurrency(displayData.summary.combineDiscountAmount)}</span>
+                    </div>
+                    <p className="text-sm text-white/60 mt-2">
+                      Two or more services in one visit
+                    </p>
+                  </div>
+                )}
                 {/* Recurring Savings Display (manual or auto) */}
                 {(() => {
                   // Check for auto-recurring savings first

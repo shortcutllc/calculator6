@@ -7,6 +7,7 @@ import { YOGA_CATALOG_BY_ID, YOGA_CATALOG } from './yogaCatalog';
 import { MOVEMENT_CATALOG_BY_ID, MOVEMENT_CATALOG, resolveMovementEntry, isMovementServiceType } from './movementCatalog';
 import { summaryShape } from '../components/proposal/summaryGroups';
 import { holidayComboActive, holidayComboSavings, COMBINE_PCT } from '../../netlify/functions/lib/holiday-packages.js';
+import { applyCombineAndSave } from '../../netlify/functions/lib/combine-and-save.js';
 
 /**
  * How many portraits a headshot service bills retouching for: `retouchCount`
@@ -1108,6 +1109,12 @@ export const recalculateServiceTotals = (proposalData: ProposalData): ProposalDa
 
 
   applyHolidayCombo(updatedData);
+  // Combine and save (lib/combine-and-save.js): only a proposal that carries
+  // data.combineAndSave, so one made before the offer prices as it did.
+  // The same call as pricing-engine.js, so the two engines cannot differ.
+  applyCombineAndSave(updatedData, {
+    multiDay: summaryShape(updatedData.services, updatedData.eventType).multiDay,
+  });
 
   return updatedData;
 };

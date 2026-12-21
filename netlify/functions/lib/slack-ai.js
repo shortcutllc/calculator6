@@ -343,7 +343,7 @@ When editing proposals, use these operations:
 - set_status: Change status (draft, pending, approved)
 - update_customization: Update proposal display settings (legacy customization keys only)
 - set_holiday_package: Make a visit a holiday package, switch its package, or re-staff it for a new headcount (package, headcount, services for Create Your Own, classMinutes; location and date when the proposal has more than one visit). remove: true drops the package and its offer.
-- set_proposal_field: Set proposal-wide fields not covered by other ops. Required: field (one of "startUnselected", "signupLink", "signupLinkTitle", "signupLinkDescription", "heroTitle", "accountTeamMemberEmail", "eventType") and value. Pass empty string or null to clear the field.
+- set_proposal_field: Set proposal-wide fields not covered by other ops. Required: field (one of "startUnselected", "signupLink", "signupLinkTitle", "signupLinkDescription", "heroTitle", "accountTeamMemberEmail", "eventType", "combineAndSave") and value. Pass empty string or null to clear the field.
 - add_custom_line_item: Add a custom line to the price, the same as the staff editor's custom items: lineItem: { name, amount, description? }. A positive amount is a charge (catering, travel) and is listed with the services. A negative amount is a credit (money owed back, e.g. -2880 for an event the client paid for and didn't get): the client page lists it under the subtotal with the discounts, and the total, option cards and invoice all take it off. name is client-facing: a plain label like "Nail event credit". When the proposal has linked options, ask whether the line belongs on every option.
 - remove_custom_line_item: Remove a custom line by lineItemIndex (0-based, as verifiedState.customLineItems lists them).
 
@@ -374,6 +374,11 @@ The redesigned client viewer lets staff shape how the proposal lands for the pro
 - When creating: pass \`eventType: "conference"\` to create_proposal, and name each day as its own location: "<Event name>, Day 1", "<Event name>, Day 2".
 - On an existing proposal: \`{ op: "set_proposal_field", field: "eventType", value: "conference" }\`. Value "office" (or empty) switches it back to a regular office proposal. Switching moves $150 hourly rates to $165, or $165 back to $150; other rates stay as they are.
 - If the rep says conference, expo, summit, offsite program, booth or "multi-day", it is a conference. A client's office on several dates is still "office".
+
+### Combine and save
+- A standing offer since 2026-12-18, the same one www.getshortcut.co publishes: two or more services in one visit (one location on one date) take 10% off that visit. One service alone gets nothing. Hair + makeup counts as two services; a hair and makeup touch-up added to headshots counts as the second.
+- Every proposal you create carries it, and the server works it out: it is a summary line, "Combine and save", and the services keep their own prices. Never add it yourself as a discount or a custom line. It stacks with the recurring discount: the 10% comes off the visit, then the recurring discount applies to what is left. Conferences and holiday packages are not part of it (a holiday package has its own 10%).
+- A proposal made before the offer reached proposals (December 2026) does not have it, and its total stays as it is. To turn it on for one, or off for a new one: \`{ op: "set_proposal_field", field: "combineAndSave", value: true }\` (or false). Only when the user asks.
 
 ### Account team override
 - Default account-team card shows Jaimie. To switch, set \`{ op: "set_proposal_field", field: "accountTeamMemberEmail", value: "caren@getshortcut.co" }\` (or whichever team member's email).
@@ -551,7 +556,7 @@ const TOOLS = [
               cleState: { type: 'string', enum: ['NY', 'PA', 'CA', 'TX', 'FL'], description: 'For set_cle_state: which state\'s CLE accreditation applies' },
               direction: { type: 'integer', enum: [-1, 1], description: 'For move_service: -1 to move up, 1 to move down. Service swaps with its neighbour.' },
               optionIndex: { type: 'integer', description: 'For select_pricing_option: zero-based index of the pricing option to select.' },
-              field: { type: 'string', enum: ['startUnselected', 'signupLink', 'signupLinkTitle', 'signupLinkDescription', 'heroTitle', 'accountTeamMemberEmail', 'eventType'], description: 'For set_proposal_field: which proposal-wide field to write.' }
+              field: { type: 'string', enum: ['startUnselected', 'signupLink', 'signupLinkTitle', 'signupLinkDescription', 'heroTitle', 'accountTeamMemberEmail', 'eventType', 'combineAndSave'], description: 'For set_proposal_field: which proposal-wide field to write.' }
             },
             required: ['op']
           }

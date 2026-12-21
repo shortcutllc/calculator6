@@ -201,8 +201,8 @@ export function invoiceLineDescription({ companyName, date, service, location, w
 
 /**
  * Line items (amounts in dollars) for an invoice built from a proposal:
- * one per service, then the holiday combine-and-save credit, custom lines and
- * gratuity. pricingOptions/selectedOptions are the proposal's legacy
+ * one per service, then the combine-and-save credit (a holiday package's or
+ * the standing offer's), custom lines and gratuity. pricingOptions/selectedOptions are the proposal's legacy
  * per-service option columns.
  */
 export function buildInvoiceLineItems(data, pricingOptions, selectedOptions) {
@@ -245,6 +245,17 @@ export function buildInvoiceLineItems(data, pricingOptions, selectedOptions) {
     items.push({
       description: `${data.holidayPackage?.name || 'Holiday package'}: combine and save (${data.summary?.holidayDiscountPercent || 10}%)`,
       amount: -holidaySavings,
+    });
+  }
+
+  // Combine and save (lib/combine-and-save.js): the same, for a proposal that
+  // carries the standing offer. The amount is the one stored with the
+  // proposal's total, so the invoice adds up to what the client approved.
+  const combineSavings = Number(data.summary?.combineDiscountAmount) || 0;
+  if (combineSavings > 0) {
+    items.push({
+      description: `Combine and save (${data.summary?.combineDiscountPercent || 10}%): two or more services in one visit`,
+      amount: -combineSavings,
     });
   }
 

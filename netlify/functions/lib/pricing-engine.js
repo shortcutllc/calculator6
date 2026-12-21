@@ -5,6 +5,7 @@
  */
 
 import { holidayComboActive, holidayComboSavings, COMBINE_PCT } from './holiday-packages.js';
+import { applyCombineAndSave } from './combine-and-save.js';
 import { OPTION_FIELDS } from './client-picks.js';
 
 // Service defaults matching src/components/Calculator.tsx SERVICE_DEFAULTS
@@ -728,6 +729,9 @@ function recalculateProposalSummary(proposalData) {
 
 
   applyHolidayCombo(proposalData);
+  // Combine and save (lib/combine-and-save.js): only a proposal that carries
+  // data.combineAndSave, so one made before the offer prices as it did.
+  applyCombineAndSave(proposalData, { multiDay: isMultiDayEvent(proposalData) });
 
   return proposalData;
 }

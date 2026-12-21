@@ -1,4 +1,5 @@
 import type { HolidayPackageRecord } from '../../netlify/functions/lib/holiday-packages.js';
+import type { CombineRecord } from '../../netlify/functions/lib/combine-and-save.js';
 
 import { Database } from './database';
 
@@ -160,6 +161,11 @@ export interface ProposalSummary {
   /** Holiday combine-and-save, a summary line (services keep full price). */
   holidayDiscountPercent?: number;
   holidayDiscountAmount?: number;
+  /** Combine and save (lib/combine-and-save.js), a summary line: what came
+   *  off, and the www page's whole-dollar figure before any recurring discount. */
+  combineDiscountPercent?: number;
+  combineDiscountAmount?: number;
+  combineSavingsBeforeRecurring?: number;
   originalSubtotalBeforeGratuity?: number;
 }
 
@@ -174,6 +180,10 @@ export interface ProposalData {
   /** A holiday package proposal: a snapshot of the package and its offer
    *  (netlify/functions/lib/holiday-packages.js). */
   holidayPackage?: HolidayPackageRecord;
+  /** Combine and save: 10% off a visit with two or more services. Present on
+   *  proposals made since the offer reached them (December 2026) or switched on by staff; a proposal
+   *  without it prices as it always did (netlify/functions/lib/combine-and-save.js). */
+  combineAndSave?: CombineRecord;
   eventDates: string[];
   locations: string[];
   services: {
